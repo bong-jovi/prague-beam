@@ -156,7 +156,24 @@
     font-size:.74rem; letter-spacing:.04em; color:inherit;
     background:transparent; border:1px solid color-mix(in srgb, currentColor 30%, transparent);
     border-radius:999px; padding:.3rem .6rem; cursor:pointer;
+    /* The pill itself just follows currentColor like the rest of the
+       nav (handled above), but its dropdown OPTION LIST is a native,
+       opaque browser popup that doesn't pick up currentColor the same
+       way - left alone, the browser renders it using the system's own
+       light/dark preference, which can land it dark-on-dark (readable
+       options but a near-invisible one) whenever that happens to
+       disagree with this particular pill's own light/dark state. So
+       both halves - the popup's overall native palette (color-scheme)
+       and each option's actual text/background - are pinned explicitly
+       here to the "dark pill" look (this is the default, not-yet-
+       scrolled state, where the nav sits over the dark/transparent
+       part of the scene), and overridden together below for
+       .solid (the light cream bar once scrolled). */
+    color-scheme: dark;
   }
+  .site-nav .lang-select option{ background:#1b2030; color:#eef1f7; }
+  .site-nav.solid .lang-select{ color-scheme: light; }
+  .site-nav.solid .lang-select option{ background:#fffaf7; color:#2c3850; }
   /* Narrow/phone widths: "PRAGUE TOWER BEAM" plus all four controls no
      longer fit on one comfortable line (the brand starts wrapping or
      crowding the icons against the edge), so the brand is dropped
