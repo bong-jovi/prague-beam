@@ -2333,9 +2333,20 @@
     var inWindow = isInBeamWindow(now);
     var todayFlag = isToday(selected.year, selected.month, selected.day);
     var liveNow = inWindow && todayFlag && !!effective;
-    beamIsLive = liveNow;
+    // Previewing a past/future date still lights the tower in that
+    // date's own color whenever the real, current time of day falls in
+    // tonight's actual sunset-to-midnight window - it's just as true a
+    // moment to see the beam lit as today is, and the hero text's own
+    // "(on this date)" heading plus its "shown for X, not a live
+    // observation" line already make clear this is a preview rather
+    // than really being that date. Only the wording below still keys
+    // off todayFlag/liveNow (genuinely live vs. a preview); the beam's
+    // own on/off state keys off this instead, so it matches what the
+    // scene actually shows regardless of which date is selected.
+    var beamVisible = inWindow && !!effective;
+    beamIsLive = beamVisible;
 
-    stage.classList.toggle('beam-off', !liveNow);
+    stage.classList.toggle('beam-off', !beamVisible);
     var root = document.documentElement;
     if (effective){
       root.style.setProperty('--beam-paint', effective.paint);
