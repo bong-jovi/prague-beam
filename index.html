@@ -157,6 +157,17 @@
     background:transparent; border:1px solid color-mix(in srgb, currentColor 30%, transparent);
     border-radius:999px; padding:.3rem .6rem; cursor:pointer;
   }
+  /* Narrow/phone widths: "PRAGUE TOWER BEAM" plus all four controls no
+     longer fit on one comfortable line (the brand starts wrapping or
+     crowding the icons against the edge), so the brand is dropped
+     entirely here and the remaining controls are centered as a single
+     row instead of being pinned to the right edge where the brand used
+     to balance them. */
+  @media (max-width:460px){
+    .site-nav{ justify-content:center; }
+    .site-nav .brand{ display:none; }
+    .site-nav .links{ justify-content:center; width:100%; }
+  }
 
   /* top-of-viewport flare - a small fixed accent echoing the way a real
      photographed beam blows out into a bright, diffuse glow before it
