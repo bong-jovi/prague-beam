@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>Prague Tower Beam - Žižkov TV Tower Light Calendar</title>
 <meta name="description" content="What color is the Žižkov Television Tower's beam tonight? A live, sourced calendar of the Prague TV tower's nightly light - the standing blue 'Beam of Peace' plus every documented occasion (Liberation Day, World AIDS Day, World Mental Health Day and more), alongside real Prague weather, day/night and moon phase.">
 <meta name="keywords" content="Prague tower, Zizkov tower, Zizkov Television Tower, Prague TV tower, tower beam, Beam of Peace, Paprsek miru, Prague skyline, Prague landmarks, Tower Park Prague">
@@ -57,6 +58,38 @@
     --tower-w: clamp(360px, 58vw, 880px);
     --display-font: "Space Grotesk", "Segoe UI", system-ui, -apple-system, sans-serif;
     --edge-buffer: clamp(1.2rem, 4vw, 3rem);
+
+    /* ---- content/calendar/footer theme (the page BELOW the hero scene) ----
+       The hero above already has its own real day/night theming (--scene-ink
+       etc, driven by actual solar position in the script), so it needs none
+       of this. This section is a plain page by comparison - a light warm
+       cream by default, swapped for a dark one below when the system/browser
+       is set to dark, rather than always-light regardless of that setting. */
+    --content-bg:#fffaf7;
+    --card-bg:#ffffff;
+    --card-mix-base:#ffffff;    /* what color-mix() blends event colors against for cell tints - the page's "paper" tone, light or dark */
+    --ink-soft:#3a3a3a;
+    --card-border: rgba(44,56,80,.14);
+    --card-hover-bg:#f1eee9;
+    --today-ring:#2c3850;
+    --today-badge-bg:#2c3850;
+    --today-badge-ink:#ffffff;
+    --card-halo:#ffffff;        /* the white stroke/glow around a colored heading - matched to the card's own background so it reads as an outline, not a stray halo */
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --content-bg:#15161b;
+      --card-bg:#1f212a;
+      --card-mix-base:#1f212a;
+      --ink:#e9eaf0;
+      --ink-soft:#c7c9d4;
+      --card-border: rgba(255,255,255,.14);
+      --card-hover-bg:#2a2d39;
+      --today-ring:#e9eaf0;
+      --today-badge-bg:#e9eaf0;
+      --today-badge-ink:#1a1b20;
+      --card-halo:#1f212a;
+    }
   }
 
   *{ box-sizing:border-box; }
@@ -75,7 +108,19 @@
     position:fixed; top:0; left:0; right:0; z-index:50;
     display:flex; align-items:center; justify-content:space-between;
     padding: clamp(.8rem,2vw,1.4rem) clamp(1.2rem,4vw,3rem);
-    transition: background .4s ease, box-shadow .4s ease;
+    transition: background .4s ease, box-shadow .4s ease, color .4s ease;
+    /* While not yet scrolled (no .solid below), this nav is transparent
+       and sits directly over the hero sky + top-flare glow - the exact
+       same backdrop the kicker/clock text just below it sits over - so
+       it uses that same real day/night ink (--scene-ink), not the
+       page's own --ink (which belongs to the content section below and
+       is unrelated to the scene; now that --ink also follows system
+       dark mode, it could otherwise land light against a light daytime
+       sky, or vice versa). The halo matches the one already used on
+       the hero text, for the same reason: legibility against a
+       photographic backdrop that keeps changing. */
+    color: var(--scene-ink, #2c3850);
+    text-shadow: 0 0 4px var(--scene-halo,transparent), 0 0 4px var(--scene-halo,transparent);
   }
   .site-nav.solid{
     /* tinted with the same --beam-paint as the scene below it, so the
@@ -84,6 +129,13 @@
     background: color-mix(in srgb, var(--beam-paint, #fffaf7) 20%, rgba(255,250,247,.88));
     backdrop-filter: blur(8px);
     box-shadow: 0 2px 16px rgba(44,56,80,.08);
+    /* once scrolled, the bar behind the nav is this fixed light cream
+       regardless of time of day or system dark-mode setting, so the
+       text is pinned to this one dark color rather than following
+       --scene-ink (which could be the night-time light color even
+       though this particular background never goes dark). */
+    color:#2c3850;
+    text-shadow:none;
   }
   .site-nav .brand{ font-family:var(--display-font); font-weight:600; letter-spacing:.03em; font-size:clamp(.72rem,2.3vw,1.05rem); white-space:nowrap; }
   .site-nav .links{ display:flex; align-items:center; gap:clamp(.7rem,2vw,1.4rem); font-size:.92rem; }
@@ -94,11 +146,15 @@
     width:2rem; height:2rem; border-radius:50%;
   }
   .site-nav .icon-link svg{ width:1.15rem; height:1.15rem; }
-  .site-nav .icon-link:hover{ background:rgba(44,56,80,.08); }
+  /* currentColor-based, not a fixed dark rgba, so the hover/border
+     tints always sit close to whichever of the 2-3 ink colors above is
+     currently in effect, instead of risking a dark-on-dark highlight
+     when the text itself has switched to the light ink. */
+  .site-nav .icon-link:hover{ background: color-mix(in srgb, currentColor 12%, transparent); }
   .site-nav .lang-select{
     font:inherit; font-family:var(--display-font); font-weight:600;
     font-size:.74rem; letter-spacing:.04em; color:inherit;
-    background:transparent; border:1px solid rgba(44,56,80,.25);
+    background:transparent; border:1px solid color-mix(in srgb, currentColor 30%, transparent);
     border-radius:999px; padding:.3rem .6rem; cursor:pointer;
   }
 
@@ -872,7 +928,7 @@
   .content{
     position:relative;
     z-index:10;
-    background:#fffaf7;
+    background:var(--content-bg);
     padding: clamp(3rem,8vw,6rem) clamp(1.2rem,6vw,4rem) 4rem;
   }
   /* the "intro" text used to be a column of its own here; it now lives
@@ -898,29 +954,35 @@
     overflow:auto;
     margin: 8vh auto 0;
     padding: 2rem 2.2rem 2.2rem;
-    /* translucent and blurred rather than a flat opaque white card, so
-       the scene behind it still softly shows through and this reads as
-       part of the same warm, dusk-toned page rather than a plain
-       system dialog dropped on top of it. */
-    background: color-mix(in srgb, #fffaf7 82%, transparent);
+    /* translucent and blurred rather than a flat opaque card, so the
+       scene behind it still softly shows through. Uses the same
+       --card-bg/--ink pair as the calendar card below, so it follows
+       system dark mode too (light background + dark ink by default,
+       dark background + light ink when the system prefers dark) -
+       color is set explicitly here rather than left to inherit from
+       body purely so this card can never silently drift out of sync
+       with its own background if something above it ever changes
+       body's color for an unrelated reason. */
+    background: color-mix(in srgb, var(--card-bg, #fffaf7) 82%, transparent);
+    color:var(--ink, #2c3850);
     -webkit-backdrop-filter: blur(22px) saturate(1.3);
             backdrop-filter: blur(22px) saturate(1.3);
-    border: 1px solid rgba(255,255,255,.5);
+    border: 1px solid var(--card-border, rgba(255,255,255,.5));
     border-radius:18px;
     box-shadow: 0 20px 50px rgba(44,30,20,.25);
     text-align:left;
   }
   .info-overlay-panel h2{ font-size: clamp(1.4rem,3vw,2rem); margin:0 0 1rem; }
-  .info-overlay-panel p{ line-height:1.6; opacity:.85; margin:0 0 1rem; }
+  .info-overlay-panel p{ line-height:1.6; opacity:.85; margin:0 0 1rem; color:var(--ink-soft, inherit); }
   .info-overlay-panel p:last-child{ margin-bottom:0; font-style:italic; opacity:.65; font-size:.9em; }
   .info-overlay-close{
     position:absolute; top:.9rem; right:.9rem;
     width:32px; height:32px; border-radius:50%; border:none;
-    background:rgba(44,56,80,.08); color:#2c3850;
+    background: color-mix(in srgb, currentColor 10%, transparent); color:var(--ink, #2c3850);
     font-size:1.3rem; line-height:1; cursor:pointer;
     display:flex; align-items:center; justify-content:center;
   }
-  .info-overlay-close:hover{ background:rgba(44,56,80,.16); }
+  .info-overlay-close:hover{ background: color-mix(in srgb, currentColor 18%, transparent); }
 
   /* calendar - a real month grid, not a list: every day in the viewed
      month is a cell, and any day with a sourced occasion shows its
@@ -938,12 +1000,12 @@
     gap:.4rem; margin-bottom:1.3rem; flex-wrap:wrap;
   }
   .calendar-head .nav-btn{
-    width:34px; height:34px; border-radius:50%; border:1px solid rgba(44,56,80,.14);
-    background:#fff; font:inherit; font-size:.95rem; cursor:pointer;
+    width:34px; height:34px; border-radius:50%; border:1px solid var(--card-border);
+    background:var(--card-bg); font:inherit; font-size:.95rem; cursor:pointer;
     display:flex; align-items:center; justify-content:center;
-    color:#2c3850; transition:background .15s ease;
+    color:var(--ink); transition:background .15s ease;
   }
-  .calendar-head .nav-btn:hover{ background:#f1eee9; }
+  .calendar-head .nav-btn:hover{ background:var(--card-hover-bg); }
   .calendar-head .nav-btn.year-btn{ font-size:.78rem; width:auto; padding:0 .7rem; border-radius:999px; }
   .calendar-title{
     font-size:1.1rem; font-weight:700; min-width:168px; text-align:center;
@@ -969,9 +1031,9 @@
   }
   .calendar-cell{
     position:relative; aspect-ratio:1; border-radius:12px; border:none;
-    background:#fff; font:inherit; cursor:pointer;
+    background:var(--card-bg); font:inherit; cursor:pointer;
     display:flex; flex-direction:column; align-items:center; justify-content:center;
-    gap:.2rem; color:#2c3850; box-shadow:0 2px 8px rgba(44,56,80,.05);
+    gap:.2rem; color:var(--ink); box-shadow:0 2px 8px rgba(44,56,80,.05);
     transition:transform .12s ease, box-shadow .12s ease;
   }
   .calendar-cell:hover{ transform:translateY(-1px); box-shadow:0 6px 16px rgba(44,56,80,.1); }
@@ -981,20 +1043,20 @@
     width:7px; height:7px; border-radius:50%; background:var(--dot); opacity:0;
   }
   .calendar-cell.has-event{
-    background: color-mix(in srgb, var(--dot) 22%, #fff);
+    background: color-mix(in srgb, var(--dot) 22%, var(--card-mix-base));
   }
   .calendar-cell.has-event .day-dot{ opacity:1; }
   /* an ordinary post-launch night: the beam still runs (default blue),
      just without a documented occasion behind it - shown as a muted dot
      and a faint tint, clearly a step down from a bold .has-event day */
   .calendar-cell.has-default-beam{
-    background: color-mix(in srgb, var(--dot) 9%, #fff);
+    background: color-mix(in srgb, var(--dot) 9%, var(--card-mix-base));
   }
   .calendar-cell.has-default-beam .day-dot{ opacity:.5; }
-  .calendar-cell.is-today{ box-shadow:0 0 0 2px #2c3850 inset; }
+  .calendar-cell.is-today{ box-shadow:0 0 0 2px var(--today-ring) inset; }
   .calendar-cell.is-selected{
-    box-shadow:0 0 0 2px var(--dot,#2c3850), 0 8px 20px rgba(44,56,80,.16);
-    background: color-mix(in srgb, var(--dot) 34%, #fff);
+    box-shadow:0 0 0 2px var(--dot, var(--today-ring)), 0 8px 20px rgba(44,56,80,.16);
+    background: color-mix(in srgb, var(--dot) 34%, var(--card-mix-base));
   }
   .calendar-detail{
     /* this card now comes BEFORE the weekday header/month grid (event
@@ -1003,32 +1065,33 @@
        space against the nav row above instead of separating it from
        the grid beneath. */
     margin-bottom:1.6rem; padding:1.4rem clamp(1.2rem,4vw,2rem);
-    background:#fff; border-radius:16px; text-align:left;
+    background:var(--card-bg); border-radius:16px; text-align:left;
     box-shadow:0 8px 24px rgba(44,56,80,.06);
   }
   .calendar-detail .kicker{
     display:flex; align-items:baseline; gap:.6em; flex-wrap:wrap;
     font-size:.72rem; letter-spacing:.14em; text-transform:uppercase;
-    color:#3a3a3a; margin-bottom:.5rem;
+    color:var(--ink-soft); margin-bottom:.5rem;
   }
   .calendar-detail .today-badge{
     font-size:.64rem; letter-spacing:.06em; text-transform:uppercase;
-    color:#fff; padding:.1rem .5rem; border-radius:999px; background:#2c3850;
+    color:var(--today-badge-ink); padding:.1rem .5rem; border-radius:999px; background:var(--today-badge-bg);
   }
   .calendar-detail h3{
     margin:0 0 .4rem; font-family:var(--display-font); font-weight:700;
     font-size:clamp(1.2rem,2.6vw,1.6rem); text-transform:uppercase; letter-spacing:.02em;
     color:var(--beam-solid-selected, #b9c4d6);
-    -webkit-text-stroke:1.2px #fff; paint-order:stroke fill;
-    text-shadow:0 0 5px #fff,0 0 5px #fff,1px 1px 0 #fff,-1px -1px 0 #fff,1px -1px 0 #fff,-1px 1px 0 #fff;
+    -webkit-text-stroke:1.2px var(--card-halo); paint-order:stroke fill;
+    text-shadow:0 0 5px var(--card-halo),0 0 5px var(--card-halo),1px 1px 0 var(--card-halo),-1px -1px 0 var(--card-halo),1px -1px 0 var(--card-halo),-1px 1px 0 var(--card-halo);
   }
-  .calendar-detail p{ margin:0; font-size:clamp(1rem,1.8vw,1.15rem); line-height:1.55; color:#3a3a3a;
+  .calendar-detail p{ margin:0; font-size:clamp(1rem,1.8vw,1.15rem); line-height:1.55; color:var(--ink-soft);
     font-family:Georgia,'Iowan Old Style','Palatino Linotype',serif; }
-  .calendar-detail .source{ display:block; margin-top:.6rem; font-size:.72rem; color:#3a3a3a; opacity:.6; }
+  .calendar-detail .source{ display:block; margin-top:.6rem; font-size:.72rem; color:var(--ink-soft); opacity:.6; }
 
   footer{
     text-align:center; padding:2rem 1rem; font-size:.82rem; opacity:.55;
-    background:#fffaf7;
+    background:var(--content-bg);
+    color:var(--ink);
   }
 
   @media (max-width:640px){
