@@ -1,0 +1,3036 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prague Tower Beam - Žižkov TV Tower Light Calendar</title>
+<meta name="description" content="What color is the Žižkov Television Tower's beam tonight? A live, sourced calendar of the Prague TV tower's nightly light - the standing blue 'Beam of Peace' plus every documented occasion (Liberation Day, World AIDS Day, World Mental Health Day and more), alongside real Prague weather, day/night and moon phase.">
+<meta name="keywords" content="Prague tower, Zizkov tower, Zizkov Television Tower, Prague TV tower, tower beam, Beam of Peace, Paprsek miru, Prague skyline, Prague landmarks, Tower Park Prague">
+<meta name="robots" content="index, follow">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Prague Tower Beam - Žižkov TV Tower Light Calendar">
+<meta property="og:description" content="A live, sourced calendar of what color the Žižkov Television Tower's nightly beam is - and why - plus real Prague weather and day/night skies.">
+<meta property="og:image" content="tower.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Prague Tower Beam - Žižkov TV Tower Light Calendar">
+<meta name="twitter:description" content="A live, sourced calendar of what color the Žižkov Television Tower's nightly beam is - and why.">
+<meta name="twitter:image" content="tower.webp">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "name": "Prague Tower Beam",
+  "description": "A live, sourced calendar of the Žižkov Television Tower's nightly beam color in Prague, alongside real Prague weather and day/night skies.",
+  "about": {
+    "@type": "LandmarksOrHistoricalBuildings",
+    "name": "Žižkov Television Tower",
+    "alternateName": "Prague TV Tower",
+    "address": { "@type": "PostalAddress", "addressLocality": "Prague", "addressCountry": "CZ" }
+  }
+}
+</script>
+<meta name="claude:search" content="Scroll-driven parallax hero for a travel/city website: a flat-illustration Prague skyline with the Žižkov TV Tower. On load only the tower's antenna tip shows above the rooftops; scrolling moves the tower upward through the frame to reveal its full height, while the skyline drifts gently and three cloud layers travel sideways at different speeds. The tower also projects a colored light beam and a scene-wide color wash tied to an occasion calendar, fed from a JSON endpoint (Google Calendar-backed) with a local fallback for demo purposes; headline shows the color name, reason and date, and its position slides from centered at the top to a bottom-left readout as the tower rises. Scrolling down reveals the full calendar list. Pastel pink-to-blue sky gradient, sticky nav bar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<script>
+  // Run this before the browser gets a chance to restore a previous
+  // scroll position (back/forward nav, reload): every fresh visit
+  // (and every reload) should land at the very top of the hero.
+  if ('scrollRestoration' in history){ history.scrollRestoration = 'manual'; }
+</script>
+
+<style>
+  :root{
+    --sky-top:#fbeee8;
+    --sky-mid:#f6d9cf;
+    --sky-low:#e9c3bb;
+    --ink:#2c3850;
+    /* Sized in vw, like the city image, not vh - a vh-based size looks
+       fine on a wide/short window but balloons hugely out of proportion
+       to the city on a narrow/tall one (phone, or a narrow side panel),
+       since the city's own height is purely a function of width. */
+    --tower-w: clamp(360px, 58vw, 880px);
+    --display-font: "Space Grotesk", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --edge-buffer: clamp(1.2rem, 4vw, 3rem);
+  }
+
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  html{ scroll-behavior:smooth; }
+  @media (prefers-reduced-motion: reduce){ html{ scroll-behavior:auto; } }
+  body{
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    color:var(--ink);
+    background:var(--sky-low);
+  }
+  img{ max-width:none; }
+
+  /* ---------- NAV ---------- */
+  .site-nav{
+    position:fixed; top:0; left:0; right:0; z-index:50;
+    display:flex; align-items:center; justify-content:space-between;
+    padding: clamp(.8rem,2vw,1.4rem) clamp(1.2rem,4vw,3rem);
+    transition: background .4s ease, box-shadow .4s ease;
+  }
+  .site-nav.solid{
+    /* tinted with the same --beam-paint as the scene below it, so the
+       nav doesn't read as a hard plain-cream seam cut across a
+       colored sky once scrolled */
+    background: color-mix(in srgb, var(--beam-paint, #fffaf7) 20%, rgba(255,250,247,.88));
+    backdrop-filter: blur(8px);
+    box-shadow: 0 2px 16px rgba(44,56,80,.08);
+  }
+  .site-nav .brand{ font-family:var(--display-font); font-weight:600; letter-spacing:.03em; font-size:clamp(.72rem,2.3vw,1.05rem); white-space:nowrap; }
+  .site-nav .links{ display:flex; align-items:center; gap:clamp(.7rem,2vw,1.4rem); font-size:.92rem; }
+  .site-nav a{ color:inherit; text-decoration:none; opacity:.85; }
+  .site-nav a:hover{ opacity:1; }
+  .site-nav .icon-link{
+    display:flex; align-items:center; justify-content:center;
+    width:2rem; height:2rem; border-radius:50%;
+  }
+  .site-nav .icon-link svg{ width:1.15rem; height:1.15rem; }
+  .site-nav .icon-link:hover{ background:rgba(44,56,80,.08); }
+  .site-nav .lang-select{
+    font:inherit; font-family:var(--display-font); font-weight:600;
+    font-size:.74rem; letter-spacing:.04em; color:inherit;
+    background:transparent; border:1px solid rgba(44,56,80,.25);
+    border-radius:999px; padding:.3rem .6rem; cursor:pointer;
+  }
+
+  /* top-of-viewport flare - a small fixed accent echoing the way a real
+     photographed beam blows out into a bright, diffuse glow before it
+     disappears off the top of the frame. Fixed (not part of the
+     scrolling stage), always at the very top of the window, colored by
+     the same --beam-paint as the rest of the scene. Pure decoration,
+     doesn't touch any existing art. Normal blend, not screen, for the
+     same reason as the beam itself: screen against this light sky
+     washes any color toward white instead of showing it.
+
+     Its opacity rides --flare-op (set in the script below, 1 while
+     inside the hero's own scroll range, fading to 0 shortly after):
+     being position:fixed, it would otherwise stay visible forever,
+     floating over the ordinary content below the hero once the tower
+     has fully risen and there's no more beam left to hint at. */
+  .top-flare{
+    position:fixed; top:-150px; left:50%;
+    transform:translateX(-50%);
+    width:min(100vw, 780px); height:340px;
+    background:
+      /* bright blown-out source, dead center */
+      radial-gradient(ellipse 32% 68% at 50% 70%,
+                  #ffffff 0%,
+                  color-mix(in srgb, var(--beam-paint, #eef3fb) 100%, transparent) 40%,
+                  transparent 80%),
+      /* a handful of uneven, off-center patches, each mixed toward
+         white rather than the flat paint color - light catching the
+         tops of drifting clouds unevenly, brighter where it catches
+         than the plain colored sky behind it, rather than one smooth
+         same-color blob that disappears into the overlay tint */
+      radial-gradient(ellipse 24% 42% at 26% 50%,
+                  color-mix(in srgb, var(--beam-paint, #eef3fb) 88%, white 12%) 0%,
+                  transparent 84%),
+      radial-gradient(ellipse 28% 36% at 74% 60%,
+                  color-mix(in srgb, var(--beam-paint, #eef3fb) 90%, white 8%) 0%,
+                  transparent 82%),
+      radial-gradient(ellipse 17% 28% at 46% 36%,
+                  color-mix(in srgb, var(--beam-paint, #eef3fb) 82%, white 18%) 0%,
+                  transparent 86%),
+      radial-gradient(ellipse 15% 24% at 62% 32%,
+                  color-mix(in srgb, var(--beam-paint, #eef3fb) 78%, white 15%) 0%,
+                  transparent 87%),
+      radial-gradient(ellipse 72% 88% at 50% 88%,
+                  color-mix(in srgb, var(--beam-paint, #eef3fb) 82%, transparent) 0%,
+                  transparent 90%);
+    filter: blur(17px);
+    opacity: var(--flare-op, 1);
+    z-index:40; /* above the scene, below the nav's own text/links */
+    pointer-events:none;
+  }
+
+  /* ---------- HERO / PARALLAX ---------- */
+  .parallax-hero{
+    position:relative;
+    height: 300vh;              /* scroll room that drives the effect */
+  }
+  .stage{
+    position:sticky;
+    top:0;
+    height:100vh;
+    min-height:280px;
+    overflow:hidden;
+    background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 55%, var(--sky-low) 100%);
+    transition: background 4s linear; /* the sky itself drifts slowly, like real dusk/dawn, rather than snapping each time the clock ticks over a threshold */
+    /* the gap .hero-copy keeps below .hero-kicker - set here (the
+       shared ancestor), not on .hero-kicker itself, so .hero-copy can
+       read it too without the two needing to reference each other
+       directly. --hero-h and --kicker-h are set alongside it in JS, for
+       the same reason. A plain fixed spacer, deliberately generous
+       (bigger than any single re-measuring fix needs on its own) so the
+       two blocks stay visibly clear of each other even if --kicker-h
+       is ever stale for a frame - a flat buffer here doesn't depend on
+       any measurement being exactly right the way a tighter gap would. */
+    --kicker-gap: 3rem;
+  }
+
+  /* ---------- SUN / MOON / STARS ---------- */
+  /* position (--sky-x/--sky-y, percentages of the stage) and visual
+     state are all computed in JS from the real solar-position formula
+     below (Astro.position()) - this is a plain astronomy calculation,
+     not a claim about the tower itself, so it needs no "official
+     source" the way the calendar's colors do; it's just the same math
+     any sunrise/sunset calculator uses. */
+  .sky-body{
+    position:absolute; z-index:1;
+    left:var(--sky-x,50%); top:var(--sky-y,50%);
+    width:var(--sky-size,64px); height:var(--sky-size,64px);
+    transform:translate(-50%,-50%);
+    border-radius:50%;
+    pointer-events:none;
+    opacity:0; /* JS brings whichever of sun/moon is up to its real opacity; starting both at 0 avoids a flash of both at once before the first render */
+    transition: left 4s linear, top 4s linear, opacity 1s linear;
+  }
+  .sky-body.sun{
+    background: radial-gradient(circle at 50% 50%, #fff7e0 0%, #ffd873 38%, color-mix(in srgb, #ffb24d 70%, transparent) 70%, transparent 100%);
+    box-shadow: 0 0 min(10vw,70px) min(4vw,26px) rgba(255,200,110,.55);
+  }
+  .sky-body.moon{
+    background:#f3f2ef;
+    /* the crescent shadow's size rides --moon-phase (0 new -> 1 full),
+       set from a real synodic-month calculation in JS: a plain offset
+       radial "bite" taken out of the disc, the simplest way to fake a
+       phase without full 3D shading */
+    -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 100%);
+            mask-image: radial-gradient(circle at 50% 50%, #000 100%);
+    box-shadow:
+      inset calc((1 - var(--moon-phase,1)) * 26px) 0 0 0 #cfd3da,
+      0 0 min(5vw,28px) min(1.6vw,10px) rgba(230,235,245,.45);
+  }
+  .sky-stars{
+    position:absolute; inset:0; z-index:1; pointer-events:none;
+    opacity: var(--stars-op, 0);
+    transition: opacity 4s linear;
+    background-image:
+      radial-gradient(1.6px 1.6px at 12% 18%, #fff, transparent),
+      radial-gradient(1.3px 1.3px at 24% 9%, #fff, transparent),
+      radial-gradient(1.8px 1.8px at 38% 22%, #fff, transparent),
+      radial-gradient(1.2px 1.2px at 52% 12%, #fff, transparent),
+      radial-gradient(1.5px 1.5px at 67% 6%, #fff, transparent),
+      radial-gradient(1.3px 1.3px at 78% 16%, #fff, transparent),
+      radial-gradient(1.7px 1.7px at 88% 10%, #fff, transparent),
+      radial-gradient(1.2px 1.2px at 93% 24%, #fff, transparent),
+      radial-gradient(1.4px 1.4px at 8% 30%, #fff, transparent),
+      radial-gradient(1.3px 1.3px at 45% 5%, #fff, transparent),
+      radial-gradient(1.6px 1.6px at 30% 14%, #fff, transparent),
+      radial-gradient(1.2px 1.2px at 60% 24%, #fff, transparent);
+    background-repeat:no-repeat;
+  }
+
+  /* ---------- WEATHER ---------- */
+  /* live-weather cloud deck, independent of the scroll-driven puff
+     clouds already in the scene (.cloud-sprite): those drift with --p
+     purely as a parallax effect, these sit fixed in the sky and thicken
+     or thin out with the real cloud-cover percentage from the weather
+     fetch below, so an overcast day actually looks overcast. Same art
+     assets, reused, kept in the same vector-illustration style rather
+     than introducing a different look. */
+  .weather-clouds{ position:absolute; inset:0; z-index:2; pointer-events:none; }
+  .weather-cloud{
+    position:absolute;
+    background-repeat:no-repeat; background-size:contain; background-position:center;
+    opacity: var(--wc-op, 0);
+    transition: opacity 4s linear;
+    /* drifts with the same scroll progress ("--p") as the decorative
+       .cloud-sprite puffs below, each with its own travel distance
+       ("--t") - these used to sit perfectly still while the tower rose
+       past them, which read as flat compared to the drifting decorative
+       puffs right next to them. */
+    transform: translateX(calc(var(--p, 0) * var(--t, 0)));
+    will-change: transform, opacity;
+    /* same edge-softening mask as .cloud-sprite below - without it these
+       puff webp assets show their hard-cropped source edge as a visible
+       straight/sharp cut line, which is worse here than on .cloud-sprite
+       since these sit still (no drift to half-hide it) and can appear at
+       full opacity on an overcast day. */
+    -webkit-mask-image: radial-gradient(ellipse 58% 62% at 50% 50%, #000 45%, transparent 88%);
+            mask-image: radial-gradient(ellipse 58% 62% at 50% 50%, #000 45%, transparent 88%);
+  }
+  /* swapped in by renderSky() for a fully-overcast sky (see useCream in
+     the script below) - a dedicated creamy-white puff asset instead of
+     each slot's own dusty-rose one, since a genuinely overcast bank of
+     cloud reads as flat off-white/gray, not pink. */
+  .weather-cloud.use-cream{ background-image:url('puffF_cream.webp') !important; }
+  /* bigger overall than the original pass, and twelve of them rather than
+     eight, so even a lightly-clouded sky reads as genuinely busy rather
+     than a few sparse puffs. */
+  .wc1{  background-image:url('puffA_big.webp');   left:2%;  top:6%;  width:min(48vw,410px); aspect-ratio:1300/319; --t:-22vw; }
+  .wc2{  background-image:url('puffB_big.webp');   left:40%; top:2%;  width:min(52vw,480px); aspect-ratio:1118/323; --t:26vw; }
+  .wc3{  background-image:url('puffC_med.webp');   left:70%; top:12%; width:min(32vw,275px); aspect-ratio:660/84;  --t:-18vw; }
+  .wc4{  background-image:url('puffD_med.webp');   left:16%; top:17%; width:min(29vw,240px); aspect-ratio:536/98;  --t:20vw; }
+  .wc5{  background-image:url('puffE_small.webp'); left:85%; top:4%;  width:min(25vw,225px); aspect-ratio:374/43;  --t:-30vw; }
+  .wc6{  background-image:url('puffC_med.webp');   left:30%; top:11%; width:min(34vw,305px); aspect-ratio:660/84;  --t:24vw; }
+  .wc7{  background-image:url('puffD_med.webp');   left:56%; top:21%; width:min(25vw,220px); aspect-ratio:536/98;  --t:-16vw; }
+  .wc8{  background-image:url('puffE_small.webp'); left:5%;  top:24%; width:min(23vw,195px); aspect-ratio:374/43;  --t:28vw; }
+  .wc9{  background-image:url('puffA_big.webp');   left:60%; top:26%; width:min(28vw,240px); aspect-ratio:1300/319; --t:-24vw; }
+  .wc10{ background-image:url('puffB_big.webp');   left:14%; top:30%; width:min(30vw,265px); aspect-ratio:1118/323; --t:19vw; }
+  .wc11{ background-image:url('puffC_med.webp');   left:82%; top:22%; width:min(21vw,180px); aspect-ratio:660/84;  --t:-27vw; }
+  .wc12{ background-image:url('puffD_med.webp');   left:46%; top:30%; width:min(19vw,160px); aspect-ratio:536/98;  --t:21vw; }
+
+  /* a flat wash behind the individual puffs - distinct cloud shapes alone
+     can't read as a fully socked-in overcast sky, so above a cloud-cover
+     threshold this fills in the gaps between them with a uniform tint,
+     the same way a real overcast ceiling looks less like "many clouds"
+     and more like one solid lid. */
+  .weather-overcast-wash{
+    position:absolute; inset:0;
+    background: linear-gradient(180deg, var(--overcast-tint,#9aa0a8) 0%, transparent 72%);
+    opacity: var(--overcast-op, 0);
+    transition: opacity 4s linear;
+  }
+
+  /* rain/snow - a fixed set of particles, each given a random
+     horizontal position, size and fall-timing via inline custom
+     properties in the markup below (ensurePrecipParticles), toggled
+     on/off (and between the two kinds) by the weather state rather than
+     built from scratch per weather check. Rain drops are a soft
+     streak (a gradient, not a flat rectangle) so they read as a
+     motion-blurred line of falling water rather than a static dash,
+     and vary in length/opacity/speed per drop for a sense of depth
+     (nearer drops bigger, faster and more opaque; farther ones the
+     opposite). */
+  .precip-layer{ position:absolute; inset:0; z-index:8; pointer-events:none; overflow:hidden; opacity:var(--precip-op,0); transition:opacity 2s linear; }
+  .precip-drop{
+    position:absolute; top:-5%;
+    left:var(--x,50%);
+    animation: precip-fall var(--dur,1.1s) linear var(--delay,0s) infinite;
+  }
+  .precip-layer.is-rain .precip-drop{
+    width:var(--wid,2px); height:var(--len,16px); border-radius:2px; transform:rotate(12deg);
+    opacity:var(--drop-op,.6);
+    background:linear-gradient(180deg, transparent, rgba(210,228,255,.9) 70%, rgba(210,228,255,.9));
+  }
+  .precip-layer.is-snow .precip-drop{ width:var(--wid,5px); height:var(--wid,5px); background:rgba(255,255,255,.85); border-radius:50%; opacity:var(--drop-op,.85); }
+  @keyframes precip-fall{
+    0%{ transform:translateY(-10vh) rotate(12deg); }
+    100%{ transform:translateY(115vh) rotate(12deg); }
+  }
+  .precip-layer.is-snow .precip-drop{ animation-name:precip-fall-snow; }
+  @keyframes precip-fall-snow{
+    0%{ transform:translate(0,-10vh); }
+    50%{ transform:translate(14px,55vh); }
+    100%{ transform:translate(-6px,115vh); }
+  }
+
+  /* fog - a flat translucent scrim low in the frame, only shown for the
+     specific foggy weather codes. Taller and considerably denser than
+     the ordinary bottom-of-frame haze used behind the city at rest, so
+     fog reads as its own distinct, ground-hugging condition rather than
+     just "cloudy with an extra gradient" - renderSky() also dials the
+     puff-cloud deck down and the sun/moon down for this weather kind, so
+     the difference isn't this layer's job alone. */
+  .weather-fog{
+    position:absolute; left:0; right:0; bottom:0; height:68%; z-index:7; pointer-events:none;
+    background: linear-gradient(180deg, transparent, rgba(222,226,230,.5) 35%, rgba(215,219,223,.8) 65%, rgba(208,212,217,.92));
+    opacity: var(--fog-op, 0);
+    transition: opacity 3s linear;
+  }
+
+  /* weather readout - icon + short label, next to the live clock */
+  .weather-chip{
+    display:inline-flex; align-items:center; gap:.3em;
+  }
+  .weather-chip svg{ width:1.85em; height:1.85em; flex:0 0 auto; }
+
+  /* soft vignette so the scene edges feel finished */
+  .stage::after{
+    content:"";
+    position:absolute; inset:0;
+    background: radial-gradient(ellipse at 50% 100%, rgba(44,56,80,.12), transparent 60%);
+    pointer-events:none;
+    z-index:6;
+  }
+
+  /* clouds - individual puffs gathered in close around the castle, down
+     where the town itself sits (anchored by "bottom", in vw, like the
+     tower and city - not "top" - so they stay level with the rooftops
+     at any aspect ratio instead of floating up in the empty sky).
+     Each drifts outward, away from center - confirmed by measuring the
+     rendered position at rest vs. full scroll: every puff ends up
+     farther from the horizontal center than it started - by enough
+     that it's fully clear of the frame (not just mostly) by the time
+     the tower is fully scrolled in, and fades out on the way so there's
+     never a sharp "pop" at the edge. A soft radial mask feathers each
+     puff's own edges, hiding the hard-cropped boundary some of the
+     source cloud shapes have (a couple of them were cut right at the
+     edge of the original illustration) instead of showing a visible
+     straight cut line. "--p" is the shared 0→1 scroll progress set
+     once per frame; "--t" is each puff's own travel distance; "--op"
+     is its resting opacity, faded out via the shared opacity rule. */
+  .cloud-sprite{
+    position:absolute;
+    background-repeat:no-repeat;
+    background-size:contain;
+    background-position:center;
+    pointer-events:none;
+    transform: translateX(calc(var(--p, 0) * var(--t)));
+    opacity: calc(var(--op) * (1 - var(--p, 0) * 0.85));
+    -webkit-mask-image: radial-gradient(ellipse 58% 62% at 50% 50%, #000 45%, transparent 90%);
+            mask-image: radial-gradient(ellipse 58% 62% at 50% 50%, #000 45%, transparent 90%);
+    will-change: transform, opacity;
+  }
+  .cs1{ background-image:url('puffB_big.webp'); left:14%; bottom:36vw; width:min(32vw,280px); aspect-ratio:1118/323; --op:.45; z-index:1; --t:-38vw; }
+  .cs2{ background-image:url('puffA_big.webp'); left:64%; bottom:38vw; width:min(32vw,300px); aspect-ratio:1300/319; --op:.45; z-index:1; --t:36vw; }
+  .cs3{ background-image:url('puffC_med.webp'); left:27%; bottom:46vw; width:min(19vw,170px); aspect-ratio:660/84; --op:.6; z-index:2; --t:-43vw; }
+  .cs4{ background-image:url('puffD_med.webp'); left:63%; bottom:47vw; width:min(18vw,150px); aspect-ratio:536/98; --op:.6; z-index:2; --t:38vw; }
+  .cs5{ background-image:url('puffE_small.webp'); left:37%; bottom:40vw; width:min(11vw,100px); aspect-ratio:374/43; --op:.85; z-index:5; --t:-46vw; }
+  .cs6{ background-image:url('puffC_med.webp'); left:57%; bottom:41vw; width:min(12vw,115px); aspect-ratio:660/84; --op:.85; z-index:5; --t:44vw; }
+  .cs7{ background-image:url('puffD_med.webp'); left:45%; bottom:50vw; width:min(13vw,120px); aspect-ratio:536/98; --op:.55; z-index:2; --t:-58vw; }
+
+  /* city skyline - the main subject, full width, starts flush with the
+     bottom of the screen and drifts very slightly further down as the
+     hero scrolls through (a subtle depth cue, not a big motion). */
+  .city-wrap{
+    position:absolute;
+    left:0; right:0; bottom:0;
+    width:100%;
+    z-index:4;
+    transform: translateY(calc(var(--p, 0) * var(--city-travel, 0px)));
+    will-change: transform;
+  }
+  .city-wrap img{
+    display:block;
+    width:100%;
+    height:auto;
+    /* the town itself used to stay the same regardless of weather - only
+       the sky behind it changed - so an overcast or rainy reading came
+       through weakly. renderSky() sets these each tick from the real
+       cloud cover/weather kind. */
+    filter: brightness(var(--town-bright,1)) saturate(var(--town-sat,1));
+    transition: filter 3s linear;
+  }
+
+  /* tower - a complete, intact silhouette (never cropped into a small
+     window - that's what produced the fragmented "cut in pieces" look),
+     centered, sized in vw like the city so the two stay in proportion
+     at any aspect ratio. It stands on the same ground line as the city
+     (bottom:0) once fully scrolled in. At rest, --tp is 0 and
+     --tower-rise pushes it straight down by 3/4 of its own height, so
+     only the top quarter (the antenna) pokes up above the bottom edge
+     and the rest sits below the visible frame, clipped by the stage's
+     own edge, not by any inner box. Scrolling eases it back up to sit
+     flush with the ground. */
+  .tower-wrap{
+    position:absolute;
+    left:50%; bottom:0;
+    width:var(--tower-w);
+    height:calc(var(--tower-w) * 1.5); /* fixed 2:3 source aspect ratio */
+    --tower-rise: calc((var(--tower-w) * 1.5) * 0.75);
+    transform: translateX(-50%)
+               translateY(calc((1 - var(--tp, 0)) * var(--tower-rise)));
+    z-index:5;
+    filter: drop-shadow(0 10px 20px rgba(20,30,55,.35))
+            drop-shadow(0 2px 5px rgba(20,30,55,.25));
+    will-change: transform;
+  }
+  .tower-wrap img{
+    display:block;
+    width:100%;
+    height:100%;
+    filter: brightness(var(--town-bright,1)) saturate(var(--town-sat,1));
+    transition: filter 3s linear;
+  }
+
+  /* beam - a soft vertical column of light shooting up from the tip,
+     colored by --beam-paint (the day's "occasion" color, set once in
+     JS from the fake calendar below). A sibling of .tower-wrap, not a
+     child of it - .tower-wrap has a drop-shadow filter, which silently
+     isolates any mix-blend-mode inside it from the rest of the scene
+     (the blend would only see the tower image, not the sky behind it,
+     and come out muddy instead of luminous). It shares the tower's own
+     rise formula so it still tracks the tip exactly through the scroll,
+     with no separate positioning math to keep in sync. Purely a
+     gradient + blur - changing the color is a single CSS variable, no
+     new art.
+
+     Rendered at normal (not screen) blend: against this sky, which is
+     light pastel rather than night-dark, "screen" can only ever push a
+     color toward white, so a saturated blue read as barely-there pale
+     blue-white no matter how strong the color was, exactly the "always
+     white" problem. Normal blend paints the gradient's own color
+     as-is, so the active color actually shows.
+
+     Kept deliberately narrow at the base - a separate round glow element
+     wrapped around the tip was tried and dropped; it's simpler, and
+     looks more like a real beam, to just keep this column itself slim
+     with only a modest flare near the tip rather than widening into a
+     big cone. */
+  .tower-beam{
+    position:absolute;
+    left:50%;
+    /* 28px lower than the tower's own top edge, on purpose: a blur()
+       filter fades an element's own box edges toward nothing wherever
+       there's nothing beyond them to blend with, and that edge would
+       otherwise sit exactly at the tip, the one place this needs to be
+       brightest. Overlapping 28px down into the tower itself (hidden
+       behind its opaque pixels there) gives the blur room to fully
+       resolve before the gradient becomes visible, so the color
+       actually reaches full strength right where the pole ends instead
+       of fading out just short of it. */
+    bottom:calc(var(--tower-w) * 1.5 - 28px);
+    width:calc(var(--tower-w) * 1.1);
+    height:85vh;
+    transform: translateX(-50%)
+               translateY(calc((1 - var(--tp, 0)) * (var(--tower-w) * 1.5 * 0.75)));
+    background:
+      /* a thin, near-solid hot line right up the middle - the sharply
+         defined core a real beam has, not just a soft bloom. Kept
+         fairly translucent even at its brightest (80%/50% rather than
+         full strength) so a dark, saturated color like red or blue
+         doesn't read as a solid opaque rod. */
+      radial-gradient(ellipse 3% 85% at 50% 100%,
+                  #ffffff 0%,
+                  color-mix(in srgb, var(--beam-paint, #eef3fb) 80%, transparent) 20%,
+                  color-mix(in srgb, var(--beam-paint, #eef3fb) 50%, transparent) 60%,
+                  transparent 100%),
+      /* small hot core right at the tip, blowing out to white the way a
+         real beam does at its source - kept tight, just a slight flare
+         rather than a wide bell */
+      radial-gradient(ellipse 6% 16% at 50% 100%,
+                  #ffffff 0%,
+                  color-mix(in srgb, var(--beam-paint, #eef3fb) 65%, transparent) 42%,
+                  transparent 100%),
+      /* soft halo for the bloom further up the column - much narrower
+         than earlier attempts, so the beam reads as a slim column with
+         a gentle glow rather than a wide cone flaring out at the base */
+      radial-gradient(ellipse 8% 70% at 50% 100%,
+                  color-mix(in srgb, var(--beam-paint, #eef3fb) 35%, transparent) 0%,
+                  transparent 88%);
+    opacity:1;
+    filter: blur(4px);
+    z-index:6; /* above the near clouds (cs5/cs6, z-index 5) so the
+                  beam reads in front of them, the way a bright beam
+                  would outshine drifting clouds rather than hide
+                  behind them */
+    pointer-events:none;
+    will-change: transform;
+  }
+
+  /* glow wrapped around the antenna tip itself, on every side rather
+     than just shooting upward - matches reference photos where the
+     mast sits lit up inside a halo of its own color. Its own square
+     box, centered exactly ON the tip (half its height above, half
+     below), so the full circle has room to render rather than being
+     clipped to a half-circle the way it was when this lived inside the
+     beam's own box. Scaled to match this round's slimmer beam (a
+     smaller radius than the first attempt, which was wide enough to
+     read as part of the "cone" problem) and kept soft/translucent
+     throughout, never opaque at its center.
+
+     The radius below is an explicit fixed length, not left to the
+     "circle at 50% 50%" default: with no size given, that defaults to
+     "farthest-corner" sizing, whose 100% point sits at the box's
+     corner - farther from center than an edge midpoint is - so the
+     gradient fades out later along the diagonals than along the
+     edges, and a square box reaching full fade later at its corners
+     than at its sides is exactly what reads as a soft square instead
+     of a circle. A fixed radius is the same distance from center in
+     every direction, so it can't do that. */
+  .tower-glow{
+    position:absolute;
+    left:50%;
+    bottom:calc(var(--tower-w) * 1.14);
+    width:calc(var(--tower-w) * 0.72);
+    height:calc(var(--tower-w) * 0.72);
+    transform: translateX(-50%)
+               translateY(calc((1 - var(--tp, 0)) * (var(--tower-w) * 1.5 * 0.75)));
+    background: radial-gradient(circle calc(var(--tower-w) * 0.31) at 50% 50%,
+                  color-mix(in srgb, var(--beam-paint, #eef3fb) 62%, transparent) 0%,
+                  color-mix(in srgb, var(--beam-paint, #eef3fb) 34%, transparent) 45%,
+                  transparent 95%);
+    filter: blur(9px);
+    z-index:6;
+    pointer-events:none;
+    will-change: transform;
+  }
+
+  /* scene-wide color wash - the same --beam-paint, laid over the whole
+     stage so the entire scene (sky, clouds, skyline) reads as bathed in
+     that color, not just the tower. Uses "multiply" rather than
+     "color": this sky starts out a light pastel, not night-dark, and
+     "color" only ever shifts hue while preserving that same high
+     lightness, so the most it could ever do is a faint pastel tint,
+     nowhere near the dramatic, much darker sky a real colored-beam
+     night photo shows. Multiplying by a saturated color pulls the sky
+     down toward that color and noticeably darker at the same time,
+     which is what actually sells the "this is a special night" feel;
+     multiplying by the near-white default ("Signal White", no
+     occasion) barely changes anything, which is exactly right for an
+     ordinary night. Strength rides the same --tp scroll value as the
+     tower: strongest at the very top of the page, fading out smoothly
+     as the tower rises to full height - and considerably more
+     transparent by the time it's fully risen (0.14 left, down from an
+     earlier 0.35) so the skyline reads clearly once scrolled all the
+     way down, for every color alike since this is one flat opacity
+     formula with no per-color branching. */
+  .scene-overlay{
+    position:absolute; inset:0;
+    z-index:6;
+    background: var(--beam-paint, transparent);
+    opacity: calc(0.85 - var(--tp, 0) * 0.71);
+    mix-blend-mode: multiply;
+    pointer-events:none;
+    transition: opacity 1.5s ease;
+  }
+  /* Before 3 Dec 2026, the beam only switched on for specific occasions
+     after dark - never a permanent fixture, and never just a plain
+     "white" default - per České Radiokomunikace's own account of how
+     they run the tower's lighting (archiweb.cz / ČTK; Lupa.cz reported
+     the nightly illumination being switched off back to standard safety
+     lighting outside of special occasions).
+
+     Since 3 Dec 2026, Tower Park Prague's new laser installation (the
+     "Paprsek míru" / Beam of Peace) runs every single night from sunset
+     to midnight, Prague time, blue by default - see DEFAULT_BEAM and
+     BEAM_LAUNCH_UTC in the script below - only recoloring for the
+     documented occasions in the calendar. So this class now only gets
+     added in daylight, in the small hours after midnight (and before
+     the next sunset), or on an older, pre-launch date with no event of
+     its own - the beam/glow/overlay simply aren't there, just the plain
+     tower and skyline. */
+  .stage.beam-off .tower-beam,
+  .stage.beam-off .tower-glow,
+  .stage.beam-off .scene-overlay{
+    opacity:0 !important;
+    transition: opacity 1.5s ease;
+  }
+
+  /* hero copy - a procedural readout of "tonight's" beam color, driven
+     by the calendar feed in the script below (a live JSON feed if
+     CONFIG.calendarFeedUrl is set, a local fallback list otherwise;
+     nothing in this stylesheet needs to change either way).
+
+     Position rides the same --tp (eased scroll progress) the tower
+     itself uses: centered near the top of frame at --tp:0, sliding
+     smoothly down to a bottom-left resting spot, with a small edge
+     buffer, by the time the tower is fully risen at --tp:1. Both the
+     "center at top" and "left-aligned at bottom" states are really the
+     same left-aligned box the whole time - only its left offset and a
+     canceling translateX blend between "centered" and "flush left", so
+     the slide is one continuous motion rather than a cut between two
+     layouts. --hero-h is this block's own reserved height (kept in
+     sync with the min-heights below), used to anchor it to the bottom
+     edge without needing to measure the rendered box in JS. */
+  .hero-copy{
+    --hero-h: 260px;
+    position:absolute;
+    z-index:7;
+    text-align:left;
+    width:min(92vw, 560px);
+    /* left-aligned throughout (no more "centered at the top, slides to
+       the corner" animation) - it starts right under .hero-kicker and
+       simply travels down in step with it as the tower rises, ending
+       at the same bottom-left resting spot as before. */
+    left: var(--edge-buffer);
+    top: calc((1 - var(--tp, 0)) * (3.75rem + var(--edge-buffer) + var(--kicker-h, 70px) + var(--kicker-gap, .5rem)) + var(--tp, 0) * (100% - var(--edge-buffer) - var(--hero-h)));
+    will-change: top;
+  }
+  /* date/weather/clock - its own element so it can travel on its own
+     short path: top-left from the very start (same left offset as
+     .hero-copy, and the same starting height as the "i" icon opposite
+     it), ending up stacked immediately above .hero-copy once fully
+     scrolled, with .hero-copy following right along underneath it the
+     whole time rather than animating independently (it used to be
+     centered at the top and slide into the corner on its own). --kicker-h
+     (this block's own measured height), --hero-h and --kicker-gap are
+     all set on the shared #stage ancestor (see .stage above and the two
+     measure*Height() functions in the script) so this and .hero-copy can
+     each read values that live on the other without referencing each
+     other directly. */
+  .hero-kicker{
+    --kicker-h: 70px;
+    position:absolute;
+    z-index:7;
+    text-align:left;
+    left: var(--edge-buffer);
+    top: calc((1 - var(--tp, 0)) * (3.75rem + var(--edge-buffer)) + var(--tp, 0) * (100% - var(--edge-buffer) - var(--hero-h, 260px) - var(--kicker-h) - var(--kicker-gap, .5rem)));
+    will-change: top;
+  }
+  /* "i" info icon - starts top-right of the viewport and travels down
+     to bottom-right as the tower rises (same --tp progress that moves
+     .hero-copy), stopping once its own bottom edge reaches the same
+     "100% - edge-buffer" line .hero-copy's text box bottom edge rests
+     on, rather than drifting past the bottom of the viewport. */
+  .info-icon{
+    --icon-h: 2.5rem;
+    position:absolute;
+    z-index:8;
+    right: var(--edge-buffer);
+    /* starts a fixed distance below the real (position:fixed) site-nav
+       bar above it, rather than a percentage of the viewport, so it
+       clears the nav on short viewports too; only once scrolling begins
+       does it switch to tracking the bottom edge like .hero-copy. */
+    top: calc((1 - var(--tp, 0)) * (3.75rem + var(--edge-buffer)) + var(--tp, 0) * (100% - var(--edge-buffer) - var(--icon-h)));
+    width:var(--icon-h); height:var(--icon-h);
+    border-radius:50%;
+    border:none; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    font-family: Georgia, 'Iowan Old Style', 'Palatino Linotype', serif;
+    font-style:italic; font-weight:700;
+    font-size:1.15rem;
+    color:var(--scene-ink, #3a3a3a);
+    background: color-mix(in srgb, var(--scene-ink, #3a3a3a) 12%, transparent);
+    -webkit-backdrop-filter: blur(3px);
+            backdrop-filter: blur(3px);
+    will-change: top;
+    transition: background .15s ease;
+  }
+  .info-icon:hover{ background: color-mix(in srgb, var(--scene-ink, #3a3a3a) 22%, transparent); }
+  /* Phone sizing only - no separate readability scrim box behind the
+     text (that read as a hard white rectangle rather than a soft
+     glow). Legibility instead comes entirely from the text-shadow
+     halo already on each text block (.kicker/h1/p, via --scene-halo),
+     which stays. */
+  @media (max-width:640px){
+    .hero-copy{
+      --hero-h: 320px;
+      /* narrower on phones so the resting bottom-left position sits
+         as clear of the tower as this screen width allows */
+      width:min(68vw, 300px);
+    }
+    .hero-kicker{ --kicker-h: 90px; width:min(68vw, 300px); }
+  }
+  /* each text block reserves its own space (its "holder") sized for the
+     number of lines it's realistically expected to need, so a shorter
+     or longer name/reason from the calendar never shifts anything
+     around it, here or in the rest of the page below. */
+  .hero-kicker .kicker{
+    display:flex; align-items:baseline; gap:.6em; flex-wrap:wrap;
+    min-height:1.3em;
+    margin:0 0 .5rem;
+    font-size:.78rem;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    color:var(--scene-ink, #3a3a3a);
+    /* a soft halo (white by day, dark by night - see --scene-halo,
+       set alongside --scene-ink from the real day/night state below)
+       keeps this legible over every beam color, over the bright glow,
+       and over the night sky alike */
+    text-shadow: 0 0 4px var(--scene-halo,#fff), 0 0 4px var(--scene-halo,#fff), 0 1px 2px var(--scene-halo,#fff);
+  }
+  /* flex-basis:100% on a flex-wrap row forces this onto its own line
+     regardless of viewport width, so the weather readout always sits
+     under the date rather than squeezing onto the same line as it on
+     wider screens. */
+  .hero-kicker .kicker .weather-chip{ color:var(--scene-ink-soft, #6b6b6b); flex-basis:100%; margin-top:.2em; }
+  /* clock - its own row below the date/weather kicker, in a small
+     standout pill so it reads as its own readout rather than just
+     more kicker text. Bigger and bolder than the kicker, seconds
+     dropped (tickClock() below only formats hour:minute now) since a
+     ticking seconds digit invited more attention than a decorative
+     clock needs. */
+  .hero-kicker .clock-box{
+    display:inline-flex; flex-direction:column; align-items:center;
+    gap:.1em;
+    margin:.3rem 0 .7rem;
+    padding:.3rem .85rem .35rem;
+    border-radius:1.2rem;
+    background: color-mix(in srgb, var(--scene-ink, #3a3a3a) 10%, transparent);
+    -webkit-backdrop-filter: blur(3px);
+            backdrop-filter: blur(3px);
+  }
+  .hero-kicker .clock-box .clock{
+    font-family:var(--display-font);
+    font-weight:600;
+    font-size: clamp(1.25rem, 3vw, 1.85rem);
+    letter-spacing:.07em;
+    line-height:1.1;
+    color:var(--scene-ink, #3a3a3a);
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 0 6px var(--scene-halo,transparent), 0 0 6px var(--scene-halo,transparent);
+  }
+  /* this clock always shows Prague time, whatever timezone the visitor
+     themselves is browsing from (tickClock() below renders it with an
+     explicit Europe/Prague timeZone) - this small disclaimer makes that
+     explicit rather than leaving a visitor elsewhere in the world to
+     assume it's their own local time. Stacked directly under the clock
+     digits, in the same pill, rather than beside them. */
+  .hero-kicker .clock-box .clock-tz{
+    font-size:.6rem;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    color:var(--scene-ink-soft, #6b6b6b);
+  }
+  /* color name - set in the active color itself (--beam-solid, a
+     saturated, text-legible tone; --beam-paint is tuned for the
+     translucent beam/overlay, not for text) with a white outline, so
+     it stays readable both over a light sky and over a darkened,
+     saturated one. The outline is layered two ways for cross-browser
+     reach: an actual stroke where support exists, and stacked
+     text-shadows as the fallback everywhere else, since stroke alone
+     drops the outline entirely on browsers that don't support it. */
+  .hero-copy h1{
+    display:flex; align-items:flex-end; flex-wrap:wrap;
+    min-height:2.3em;
+    margin:0 0 .4rem;
+    font-family:var(--display-font);
+    font-weight:700;
+    font-size: clamp(1.8rem, 5vw, 3.4rem);
+    line-height:1.12;
+    letter-spacing:.02em;
+    text-transform:uppercase;
+    color: var(--beam-solid, #b9c4d6);
+    -webkit-text-stroke: 1.5px #fff;
+    paint-order: stroke fill;
+    text-shadow:
+      0 0 6px #fff, 0 0 6px #fff,
+      1px 1px 0 #fff, -1px -1px 0 #fff,
+      1px -1px 0 #fff, -1px 1px 0 #fff;
+  }
+  /* "(on this date)" - when previewing a date other than today that has
+     its own occasion, this goes on its own line under the color name
+     (flex-basis:100%, on the wrapping h1 above), in plain dark ink
+     rather than the event's own color/outline treatment - it's a label
+     about the heading, not part of the colored name itself. */
+  .hero-copy h1 .on-this-date{
+    flex-basis:100%;
+    font-size:.42em;
+    font-weight:600;
+    letter-spacing:.06em;
+    margin-top:-.1em;
+    margin-bottom:.85em;
+    color: var(--scene-ink, #3a3a3a);
+    -webkit-text-stroke: 0;
+    text-shadow: 0 0 4px var(--scene-halo,#fff), 0 0 4px var(--scene-halo,#fff);
+  }
+  .hero-copy .reason{
+    min-height:4.5em;
+    margin:0; max-width:42ch;
+    font-family: Georgia, 'Iowan Old Style', 'Palatino Linotype', serif;
+    font-size: clamp(1.05rem,1.9vw,1.35rem);
+    line-height:1.5;
+    color:var(--scene-ink, #3a3a3a);
+    text-shadow: 0 0 6px var(--scene-halo,transparent), 0 0 6px var(--scene-halo,transparent);
+  }
+  /* when the message is built from several translated lines plus the
+     event name (the "beam is off, today from X:" case), each becomes
+     its own block so the structure reads clearly rather than running
+     on as one wrapped sentence. */
+  .hero-copy .reason-line{ display:block; }
+  .hero-copy .reason-line + .reason-line{ margin-top:.15em; }
+  /* "shown for {date}, not a live observation" - a footnote about the
+     preview itself, not part of the reason text above it: smaller than
+     the reason (a fixed size rather than the reason's own responsive
+     clamp, so it reads as deliberately smaller at every width, not just
+     coincidentally) but still clearly bigger than the .source line
+     below it. */
+  .hero-copy .reason-line.not-live-note{
+    font-size:.85rem;
+    opacity:.75;
+    margin-top:.5em;
+  }
+  /* the scheduled-event name on its own line - colored (via style="color:...")
+     in that event's own solid color, bold so it reads as a label rather
+     than body text, and deliberately NOT underlined (it's still a link,
+     jumping down to its info panel, #calDetail, now above the calendar
+     grid - the color plus the pointer cursor are enough of a cue). */
+  .hero-copy .event-link{
+    font-family:var(--display-font);
+    font-weight:700;
+    letter-spacing:.03em;
+    text-decoration:none;
+  }
+  .hero-copy .source{
+    display:block;
+    margin:.5rem 0 0;
+    font-size:.72rem;
+    letter-spacing:.04em;
+    color:var(--scene-ink, #3a3a3a);
+    text-shadow: 0 0 6px var(--scene-halo,transparent);
+    opacity:.6;
+  }
+  .hero-copy .source a, .calendar-detail .source a{
+    color:inherit; text-decoration:underline; text-underline-offset:2px;
+  }
+
+  .scroll-hint{
+    position:absolute; left:50%; bottom:6%; transform:translateX(-50%);
+    z-index:7; font-size:.8rem; letter-spacing:.14em; text-transform:uppercase;
+    opacity: calc(.7 - var(--p, 0) * 1.4);
+  }
+  .scroll-hint::after{
+    content:""; display:block; margin:.5rem auto 0; width:1px; height:28px;
+    background: currentColor; opacity:.5;
+    animation: hint-pulse 1.8s ease-in-out infinite;
+  }
+  @keyframes hint-pulse{ 0%,100%{ opacity:.15; } 50%{ opacity:.7; } }
+
+  /* ---------- CONTENT BELOW ---------- */
+  .content{
+    position:relative;
+    z-index:10;
+    background:#fffaf7;
+    padding: clamp(3rem,8vw,6rem) clamp(1.2rem,6vw,4rem) 4rem;
+  }
+  /* the "intro" text used to be a column of its own here; it now lives
+     in the info-overlay (reached via the "i" icon on the scene above),
+     so this is just a single centered column for the calendar panel. */
+  .content-columns{ max-width:720px; margin:0 auto; }
+
+  /* info overlay - the former intro column, shown over the hero scene
+     instead of always sitting on the page. */
+  .info-overlay{ position:fixed; inset:0; z-index:40; }
+  .info-overlay[hidden]{ display:none; }
+  .info-overlay-backdrop{
+    position:absolute; inset:0;
+    background: rgba(20,22,32,.5);
+    -webkit-backdrop-filter: blur(2px);
+            backdrop-filter: blur(2px);
+  }
+  .info-overlay-panel{
+    position:relative;
+    z-index:1;
+    max-width:min(90vw, 560px);
+    max-height:min(82vh, 640px);
+    overflow:auto;
+    margin: 8vh auto 0;
+    padding: 2rem 2.2rem 2.2rem;
+    /* translucent and blurred rather than a flat opaque white card, so
+       the scene behind it still softly shows through and this reads as
+       part of the same warm, dusk-toned page rather than a plain
+       system dialog dropped on top of it. */
+    background: color-mix(in srgb, #fffaf7 82%, transparent);
+    -webkit-backdrop-filter: blur(22px) saturate(1.3);
+            backdrop-filter: blur(22px) saturate(1.3);
+    border: 1px solid rgba(255,255,255,.5);
+    border-radius:18px;
+    box-shadow: 0 20px 50px rgba(44,30,20,.25);
+    text-align:left;
+  }
+  .info-overlay-panel h2{ font-size: clamp(1.4rem,3vw,2rem); margin:0 0 1rem; }
+  .info-overlay-panel p{ line-height:1.6; opacity:.85; margin:0 0 1rem; }
+  .info-overlay-panel p:last-child{ margin-bottom:0; font-style:italic; opacity:.65; font-size:.9em; }
+  .info-overlay-close{
+    position:absolute; top:.9rem; right:.9rem;
+    width:32px; height:32px; border-radius:50%; border:none;
+    background:rgba(44,56,80,.08); color:#2c3850;
+    font-size:1.3rem; line-height:1; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .info-overlay-close:hover{ background:rgba(44,56,80,.16); }
+
+  /* calendar - a real month grid, not a list: every day in the viewed
+     month is a cell, and any day with a sourced occasion shows its
+     color immediately (a tinted background plus a solid dot), so the
+     pattern across a month is visible at a glance rather than only on
+     the days you happen to click. Clicking any cell - past, future, or
+     plain - re-points the whole page's beam at that date, the same
+     "today" readout above just aimed at a different day; the panel
+     just below the grid mirrors that readout (same label system) so
+     the color and reason are legible right where you clicked without
+     having to scroll back up. */
+  .calendar-panel{ max-width:720px; margin:0 auto; }
+  .calendar-head{
+    display:flex; align-items:center; justify-content:center;
+    gap:.4rem; margin-bottom:1.3rem; flex-wrap:wrap;
+  }
+  .calendar-head .nav-btn{
+    width:34px; height:34px; border-radius:50%; border:1px solid rgba(44,56,80,.14);
+    background:#fff; font:inherit; font-size:.95rem; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    color:#2c3850; transition:background .15s ease;
+  }
+  .calendar-head .nav-btn:hover{ background:#f1eee9; }
+  .calendar-head .nav-btn.year-btn{ font-size:.78rem; width:auto; padding:0 .7rem; border-radius:999px; }
+  .calendar-title{
+    font-size:1.1rem; font-weight:700; min-width:168px; text-align:center;
+    font-family:var(--display-font);
+  }
+  /* at narrow widths the head's five items (year-prev, month-prev,
+     title, month-next, year-next) can't all fit one line, and letting
+     them wrap in document order splits the title awkwardly between the
+     two rows (e.g. title stranded with the "next" pair while "prev"
+     sits alone above) - instead the title is pinned to its own full-
+     width row on top, with the four nav buttons together as a clean
+     centered row below it. */
+  @media (max-width:480px){
+    .calendar-title{ order:-1; flex-basis:100%; margin-bottom:.5rem; }
+  }
+  .calendar-weekdays, .calendar-grid{
+    display:grid; grid-template-columns:repeat(7, 1fr); gap:clamp(.3rem,1vw,.6rem);
+  }
+  .calendar-weekdays{ margin-bottom:.5rem; }
+  .calendar-weekdays span{
+    text-align:center; font-size:.68rem; letter-spacing:.08em;
+    text-transform:uppercase; opacity:.5;
+  }
+  .calendar-cell{
+    position:relative; aspect-ratio:1; border-radius:12px; border:none;
+    background:#fff; font:inherit; cursor:pointer;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:.2rem; color:#2c3850; box-shadow:0 2px 8px rgba(44,56,80,.05);
+    transition:transform .12s ease, box-shadow .12s ease;
+  }
+  .calendar-cell:hover{ transform:translateY(-1px); box-shadow:0 6px 16px rgba(44,56,80,.1); }
+  .calendar-cell.is-outside{ opacity:.32; box-shadow:none; }
+  .calendar-cell .day-num{ font-size:clamp(.78rem,1.6vw,.95rem); font-variant-numeric:tabular-nums; }
+  .calendar-cell .day-dot{
+    width:7px; height:7px; border-radius:50%; background:var(--dot); opacity:0;
+  }
+  .calendar-cell.has-event{
+    background: color-mix(in srgb, var(--dot) 22%, #fff);
+  }
+  .calendar-cell.has-event .day-dot{ opacity:1; }
+  /* an ordinary post-launch night: the beam still runs (default blue),
+     just without a documented occasion behind it - shown as a muted dot
+     and a faint tint, clearly a step down from a bold .has-event day */
+  .calendar-cell.has-default-beam{
+    background: color-mix(in srgb, var(--dot) 9%, #fff);
+  }
+  .calendar-cell.has-default-beam .day-dot{ opacity:.5; }
+  .calendar-cell.is-today{ box-shadow:0 0 0 2px #2c3850 inset; }
+  .calendar-cell.is-selected{
+    box-shadow:0 0 0 2px var(--dot,#2c3850), 0 8px 20px rgba(44,56,80,.16);
+    background: color-mix(in srgb, var(--dot) 34%, #fff);
+  }
+  .calendar-detail{
+    /* this card now comes BEFORE the weekday header/month grid (event
+       info on top, calendar below) rather than after it, so the gap
+       belongs below it, not above - margin-top here would just add
+       space against the nav row above instead of separating it from
+       the grid beneath. */
+    margin-bottom:1.6rem; padding:1.4rem clamp(1.2rem,4vw,2rem);
+    background:#fff; border-radius:16px; text-align:left;
+    box-shadow:0 8px 24px rgba(44,56,80,.06);
+  }
+  .calendar-detail .kicker{
+    display:flex; align-items:baseline; gap:.6em; flex-wrap:wrap;
+    font-size:.72rem; letter-spacing:.14em; text-transform:uppercase;
+    color:#3a3a3a; margin-bottom:.5rem;
+  }
+  .calendar-detail .today-badge{
+    font-size:.64rem; letter-spacing:.06em; text-transform:uppercase;
+    color:#fff; padding:.1rem .5rem; border-radius:999px; background:#2c3850;
+  }
+  .calendar-detail h3{
+    margin:0 0 .4rem; font-family:var(--display-font); font-weight:700;
+    font-size:clamp(1.2rem,2.6vw,1.6rem); text-transform:uppercase; letter-spacing:.02em;
+    color:var(--beam-solid-selected, #b9c4d6);
+    -webkit-text-stroke:1.2px #fff; paint-order:stroke fill;
+    text-shadow:0 0 5px #fff,0 0 5px #fff,1px 1px 0 #fff,-1px -1px 0 #fff,1px -1px 0 #fff,-1px 1px 0 #fff;
+  }
+  .calendar-detail p{ margin:0; font-size:clamp(1rem,1.8vw,1.15rem); line-height:1.55; color:#3a3a3a;
+    font-family:Georgia,'Iowan Old Style','Palatino Linotype',serif; }
+  .calendar-detail .source{ display:block; margin-top:.6rem; font-size:.72rem; color:#3a3a3a; opacity:.6; }
+
+  footer{
+    text-align:center; padding:2rem 1rem; font-size:.82rem; opacity:.55;
+    background:#fffaf7;
+  }
+
+  @media (max-width:640px){
+    .parallax-hero{ height:260vh; } /* shorter scroll journey on small screens; tower still starts at 1/4 visible */
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .tower-wrap, .city-wrap, .hero-copy, .cloud-sprite{ transition:none; }
+  }
+
+  /* ---- debug panel (testing aid, not site content) -------------------- */
+  #debugToggle{
+    position:fixed; right:1rem; bottom:1rem; z-index:500;
+    background:#1c2333; color:#fff; border:none; border-radius:999px;
+    padding:.6rem 1rem; font-size:.85rem; font-family:inherit; cursor:pointer;
+    box-shadow:0 4px 16px rgba(0,0,0,.25);
+  }
+  #debugPanel{
+    position:fixed; right:1rem; bottom:4rem; z-index:500; width:min(21rem,calc(100vw - 2rem));
+    max-height:calc(100vh - 6rem); overflow-y:auto;
+    background:#fff; color:#1c2333; border-radius:14px; padding:1rem;
+    box-shadow:0 12px 36px rgba(0,0,0,.3); font-family:system-ui,sans-serif;
+  }
+  .debug-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:.3rem; }
+  .debug-head button{ background:none; border:none; font-size:1.2rem; line-height:1; cursor:pointer; color:#1c2333; }
+  .debug-readout{ font-size:.72rem; opacity:.65; margin-bottom:.7rem; word-break:break-word; }
+  .debug-section{ border-top:1px solid #eee; padding-top:.6rem; margin-top:.6rem; }
+  .debug-section:first-of-type{ border-top:none; margin-top:0; }
+  .debug-label{ font-size:.72rem; text-transform:uppercase; letter-spacing:.04em; opacity:.5; margin-bottom:.4rem; }
+  .debug-row{ display:flex; align-items:center; gap:.4rem; margin-bottom:.4rem; }
+  .debug-row.debug-wrap{ flex-wrap:wrap; }
+  .debug-row select, .debug-row input[type="datetime-local"]{ flex:1; min-width:0; font-size:.8rem; padding:.3rem; }
+  .debug-mini-label{ font-size:.75rem; opacity:.7; }
+  .debug-chip{
+    background:#f1f3f7; border:1px solid #dde1e8; border-radius:999px;
+    padding:.3rem .65rem; font-size:.75rem; cursor:pointer; color:#1c2333;
+  }
+  .debug-chip:hover{ background:#e4e8f0; }
+  .debug-chip.is-active{ background:#1c2333; color:#fff; border-color:#1c2333; }
+  #debugPanel button#debugSetTimeBtn, #debugPanel button#debugJumpOccasion, #debugPanel button#debugResumeReal{
+    background:#1c2333; color:#fff; border:none; border-radius:8px; padding:.35rem .7rem; font-size:.78rem; cursor:pointer;
+  }
+</style>
+</head>
+<body>
+
+  <div class="top-flare" aria-hidden="true"></div>
+
+  <nav class="site-nav" id="siteNav">
+    <div class="brand">PRAGUE TOWER BEAM</div>
+    <div class="links">
+      <a href="#calendar" id="navCalendar" class="icon-link" aria-label="Calendar" title="Calendar">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5" stroke="currentColor" stroke-width="2"/><path d="M3 9.5h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </a>
+      <a href="#hero" id="navToday" class="icon-link" aria-label="Today" title="Today">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5" stroke="currentColor" stroke-width="2"/><path d="M3 9.5h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="15.3" r="2.5" fill="currentColor"/></svg>
+      </a>
+      <a href="#calendar" id="navNextDay" class="icon-link" aria-label="Next day" title="Next day">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6l6 6-6 6M13 6l6 6-6 6"/></svg>
+      </a>
+      <select id="langSelect" class="lang-select" aria-label="Language">
+        <option value="en">EN</option>
+        <option value="cs">CZ</option>
+        <option value="de">DE</option>
+        <option value="fr">FR</option>
+        <option value="it">IT</option>
+        <option value="pl">PL</option>
+      </select>
+    </div>
+  </nav>
+
+  <section class="parallax-hero" id="hero">
+    <div class="stage" id="stage">
+      <div class="sky-stars" id="skyStars" aria-hidden="true"></div>
+      <div class="sky-body sun" id="skySun" aria-hidden="true"></div>
+      <div class="sky-body moon" id="skyMoon" aria-hidden="true"></div>
+      <div class="weather-clouds" id="weatherClouds" aria-hidden="true">
+        <div class="weather-cloud wc1" style="--base-op:.55"></div>
+        <div class="weather-cloud wc2" style="--base-op:.55"></div>
+        <div class="weather-cloud wc3" style="--base-op:.65"></div>
+        <div class="weather-cloud wc4" style="--base-op:.65"></div>
+        <div class="weather-cloud wc5" style="--base-op:.7"></div>
+        <div class="weather-cloud wc6" style="--base-op:.6"></div>
+        <div class="weather-cloud wc7" style="--base-op:.7"></div>
+        <div class="weather-cloud wc8" style="--base-op:.5"></div>
+        <div class="weather-cloud wc9" style="--base-op:.6"></div>
+        <div class="weather-cloud wc10" style="--base-op:.6"></div>
+        <div class="weather-cloud wc11" style="--base-op:.65"></div>
+        <div class="weather-cloud wc12" style="--base-op:.55"></div>
+        <div class="weather-overcast-wash" id="weatherOvercastWash" aria-hidden="true"></div>
+      </div>
+      <div class="cloud-sprite cs1"></div>
+      <div class="cloud-sprite cs2"></div>
+      <div class="cloud-sprite cs3"></div>
+      <div class="cloud-sprite cs4"></div>
+      <div class="cloud-sprite cs7"></div>
+      <div class="city-wrap">
+        <img src="city.webp" alt="Prague skyline silhouette" loading="eager">
+      </div>
+      <div class="tower-wrap">
+        <img src="tower.webp" alt="Žižkov Television Tower rising over Prague" loading="eager">
+      </div>
+      <div class="tower-glow" aria-hidden="true"></div>
+      <div class="tower-beam" aria-hidden="true"></div>
+      <div class="cloud-sprite cs5"></div>
+      <div class="cloud-sprite cs6"></div>
+      <div class="weather-fog" id="weatherFog" aria-hidden="true"></div>
+      <div class="scene-overlay" aria-hidden="true"></div>
+      <div class="precip-layer" id="precipLayer" aria-hidden="true"></div>
+
+      <button type="button" class="info-icon" id="infoIconBtn" aria-label="About this site" aria-haspopup="dialog">i</button>
+
+      <!-- date/weather/clock - its own independently-positioned block
+           (siblings of .hero-copy, not children): it starts top-left, at
+           the same height as the "i" icon opposite it, and travels down
+           to sit directly above .hero-copy as the tower rises, landing
+           exactly where it used to sit when this was still the first
+           part of .hero-copy itself. See .hero-kicker below. -->
+      <div class="hero-kicker" id="heroKicker">
+        <span class="kicker">
+          <span id="heroDate"></span>
+          <span class="weather-chip" id="weatherChip"></span>
+        </span>
+        <div class="clock-box"><span class="clock" id="heroClock"></span><span class="clock-tz" id="heroClockTz"></span></div>
+      </div>
+
+      <div class="hero-copy" id="heroCopy">
+        <h1 id="heroColorName"></h1>
+        <div class="reason" id="heroReason"></div>
+        <span class="source" id="heroSource"></span>
+      </div>
+      <div class="scroll-hint"></div>
+    </div>
+  </section>
+
+  <!-- info overlay - holds the former "intro" text (now reached via the
+       "i" icon on the scene rather than always sitting on the page as a
+       column of its own). Scrim + panel sit fixed over the viewport;
+       openInfoOverlay()/closeInfoOverlay() below handle showing it and
+       scrolling the hero scene into view first if the page is currently
+       scrolled down into the calendar. -->
+  <div class="info-overlay" id="infoOverlay" hidden>
+    <div class="info-overlay-backdrop" id="infoOverlayBackdrop"></div>
+    <div class="info-overlay-panel" role="dialog" aria-modal="true" aria-labelledby="introHeading">
+      <button type="button" class="info-overlay-close" id="infoOverlayClose" aria-label="Close">&times;</button>
+      <h2 id="introHeading">Color Schedule</h2>
+      <div id="introBody"></div>
+    </div>
+  </div>
+
+  <section class="content" id="calendar">
+    <div class="content-columns">
+    <div class="calendar-panel">
+      <div class="calendar-head">
+        <button type="button" class="nav-btn year-btn" id="calPrevYear" aria-label="Previous year">&laquo; Year</button>
+        <button type="button" class="nav-btn" id="calPrevMonth" aria-label="Previous month">&lsaquo;</button>
+        <span class="calendar-title" id="calTitle"></span>
+        <button type="button" class="nav-btn" id="calNextMonth" aria-label="Next month">&rsaquo;</button>
+        <button type="button" class="nav-btn year-btn" id="calNextYear" aria-label="Next year">Year &raquo;</button>
+      </div>
+      <!-- event info now comes first, the month grid below it (it used
+           to be the other way round) so the thing a click just changed
+           is the thing you see without scrolling. -->
+      <div class="calendar-detail" id="calDetail">
+        <span class="kicker">
+          <span id="calDetailDate"></span>
+          <span class="today-badge" id="calTodayBadge" hidden></span>
+        </span>
+        <h3 id="calDetailName"></h3>
+        <p id="calDetailReason"></p>
+        <span class="source" id="calDetailSource"></span>
+      </div>
+      <div class="calendar-weekdays" id="calWeekdays"></div>
+      <div class="calendar-grid" id="calGrid"></div>
+    </div>
+    </div>
+  </section>
+
+  <footer id="contact"><span id="footerText">PRAGUE TOWER BEAM TEAM</span></footer>
+
+  <!-- ======================================================================
+       DEBUG PANEL - a testing aid, not part of the site's real content.
+       Lets you fast-forward/rewind/freeze the clock the day-night cycle and
+       beam calendar run on, and override the weather, without touching your
+       system clock or waiting for real sunset. Safe to delete this whole
+       block (and its one CSS block, and the setUpDebugPanel() call) for a
+       production deploy.
+       ====================================================================== -->
+  <button type="button" id="debugToggle" aria-label="Open debug panel" hidden>&#x1F6E0; Debug</button>
+  <div id="debugPanel" hidden>
+    <div class="debug-head">
+      <strong>Debug</strong>
+      <button type="button" id="debugClose" aria-label="Close debug panel">&times;</button>
+    </div>
+    <div class="debug-readout" id="debugReadout"></div>
+
+    <div class="debug-section">
+      <div class="debug-label">Time</div>
+      <div class="debug-row">
+        <input type="datetime-local" id="debugDateTime" step="1">
+        <button type="button" id="debugSetTimeBtn">Set</button>
+      </div>
+      <div class="debug-row debug-wrap">
+        <button type="button" class="debug-chip" data-preset="midday">Midday</button>
+        <button type="button" class="debug-chip" data-preset="sunset">Sunset</button>
+        <button type="button" class="debug-chip" data-preset="evening">22:00</button>
+        <button type="button" class="debug-chip" data-preset="after-midnight">00:30</button>
+        <button type="button" class="debug-chip" data-preset="predawn">Pre-dawn</button>
+      </div>
+      <div class="debug-row">
+        <label class="debug-mini-label" for="debugTimeSlider">Time of day</label>
+        <input type="range" id="debugTimeSlider" min="0" max="1439" step="1" value="720">
+        <span id="debugTimeVal">12:00</span>
+      </div>
+      <div class="debug-row">
+        <select id="debugOccasionSelect"></select>
+        <button type="button" id="debugJumpOccasion">Jump (22:00)</button>
+      </div>
+      <div class="debug-row debug-wrap">
+        <span class="debug-mini-label">Speed:</span>
+        <button type="button" class="debug-chip" data-scale="1">1&times;</button>
+        <button type="button" class="debug-chip" data-scale="10">10&times;</button>
+        <button type="button" class="debug-chip" data-scale="60">60&times;</button>
+        <button type="button" class="debug-chip" data-scale="600">600&times;</button>
+        <button type="button" class="debug-chip" id="debugFreeze">Freeze</button>
+      </div>
+      <div class="debug-row">
+        <button type="button" id="debugResumeReal">&#x21bb; Resume real time</button>
+      </div>
+    </div>
+
+    <div class="debug-section">
+      <div class="debug-label">Weather</div>
+      <div class="debug-row debug-wrap">
+        <button type="button" class="debug-chip" id="debugWeatherLive">Live</button>
+        <button type="button" class="debug-chip" data-weather="clear">Clear</button>
+        <button type="button" class="debug-chip" data-weather="partly">Partly</button>
+        <button type="button" class="debug-chip" data-weather="cloudy">Cloudy</button>
+        <button type="button" class="debug-chip" data-weather="fog">Fog</button>
+        <button type="button" class="debug-chip" data-weather="rain">Rain</button>
+        <button type="button" class="debug-chip" data-weather="snow">Snow</button>
+        <button type="button" class="debug-chip" data-weather="storm">Storm</button>
+      </div>
+      <div class="debug-row">
+        <label class="debug-mini-label" for="debugCloudSlider">Cloud cover</label>
+        <input type="range" id="debugCloudSlider" min="0" max="100" value="45">
+        <span id="debugCloudVal">45%</span>
+      </div>
+      <div class="debug-row">
+        <label class="debug-mini-label" for="debugTempInput">Temp &deg;C</label>
+        <input type="number" id="debugTempInput" value="5" style="width:4.5em">
+      </div>
+    </div>
+  </div>
+
+<script>
+(function(){
+  var hero = document.getElementById('hero');
+  var stage = document.getElementById('stage');
+  var nav = document.getElementById('siteNav');
+
+  // ======================================================================
+  // ASTRONOMY - real sun position, sunrise/sunset and moon phase for
+  // Prague (50.088N, 14.421E), computed with the standard low-precision
+  // solar-position formulas (the same ones behind most sunrise/sunset
+  // calculators - see e.g. the NOAA Solar Calculator / Astronomical
+  // Almanac low-accuracy equations; this is plain astronomy, not a claim
+  // about the tower, so it doesn't need the Czech-source citations the
+  // calendar below does). Everything here runs off the real device clock
+  // (as a UTC instant) and Prague's fixed coordinates, so it needs no
+  // network call and can't drift out of date the way a hand-maintained
+  // sunrise table would.
+  // ======================================================================
+  var LAT = 50.088, LON = 14.421;
+
+  // ======================================================================
+  // DEBUG CLOCK - lets the on-page debug panel (near the bottom of this
+  // file) fast-forward, rewind, freeze, or speed up "now" for testing the
+  // day/night cycle and the beam calendar, without touching your system
+  // clock. Everything that means "the current real moment" below calls
+  // nowFn() instead of `new Date()`; when the panel hasn't touched it,
+  // nowFn() is just the real time (anchorFake tracks Date.now() exactly).
+  // ======================================================================
+  var DEBUG = {
+    anchorReal: Date.now(),   // real Date.now() at the moment the anchor was set
+    anchorFake: Date.now(),   // the "now" (ms) the clock read at that same moment
+    scale: 1,                 // how many fake ms pass per real ms (1 = normal speed)
+    frozen: false,
+    weatherOverride: null     // null = use live-fetched weather; else a weatherState-shaped object
+  };
+  function nowFn(){
+    if (DEBUG.frozen) return new Date(DEBUG.anchorFake);
+    return new Date(DEBUG.anchorFake + (Date.now() - DEBUG.anchorReal) * DEBUG.scale);
+  }
+  function pragueLocalDateParts(date){
+    var parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone:'Europe/Prague', year:'numeric', month:'2-digit', day:'2-digit'
+    }).formatToParts(date);
+    var y, m, d;
+    for (var i = 0; i < parts.length; i++){
+      if (parts[i].type === 'year') y = parseInt(parts[i].value, 10);
+      else if (parts[i].type === 'month') m = parseInt(parts[i].value, 10);
+      else if (parts[i].type === 'day') d = parseInt(parts[i].value, 10);
+    }
+    return { year:y, month:m, day:d };
+  }
+  function debugSetTime(targetDate){
+    DEBUG.anchorReal = Date.now();
+    DEBUG.anchorFake = targetDate.getTime();
+    DEBUG.frozen = false;
+    // Moving "now" is only useful for testing if the calendar's selected
+    // day follows it - otherwise the hero keeps showing whichever day was
+    // last clicked, as a non-live preview, instead of today's live state.
+    var p = pragueLocalDateParts(targetDate);
+    selected = { year: p.year, month: p.month, day: p.day };
+    viewed = { year: p.year, month: p.month };
+  }
+  function debugSetScale(scale){
+    DEBUG.anchorFake = nowFn().getTime(); // re-anchor from the current fake instant, so changing speed never jumps the clock
+    DEBUG.anchorReal = Date.now();
+    DEBUG.scale = scale;
+    DEBUG.frozen = false;
+  }
+  function debugToggleFreeze(){
+    if (DEBUG.frozen){
+      DEBUG.anchorReal = Date.now();
+      DEBUG.frozen = false;
+    } else {
+      DEBUG.anchorFake = nowFn().getTime();
+      DEBUG.frozen = true;
+    }
+  }
+  function debugResumeRealTime(){
+    DEBUG.anchorReal = Date.now();
+    DEBUG.anchorFake = Date.now();
+    DEBUG.scale = 1;
+    DEBUG.frozen = false;
+  }
+  function effectiveWeather(){ return DEBUG.weatherOverride || weatherState; }
+
+  function toRad(d){ return d * Math.PI / 180; }
+  function toDeg(r){ return r * 180 / Math.PI; }
+
+  function julianDate(date){ return date.getTime() / 86400000 + 2440587.5; }
+
+  // Sun's declination and the equation of time (minutes), both needed
+  // for elevation and for sunrise/sunset, from the day number since
+  // J2000.0.
+  function sunDeclinationAndEqTime(n){
+    var L = (280.460 + 0.9856474 * n) % 360; if (L < 0) L += 360;
+    var g = toRad(((357.528 + 0.9856003 * n) % 360 + 360) % 360);
+    var lambda = toRad(L + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g));
+    var epsilon = toRad(23.439 - 0.0000004 * n);
+    var alpha = Math.atan2(Math.cos(epsilon) * Math.sin(lambda), Math.cos(lambda));
+    var delta = Math.asin(Math.sin(epsilon) * Math.sin(lambda));
+    var eqTime = 4 * (L - toDeg(alpha)); // minutes; L and alpha both in degrees here
+    if (eqTime > 20) eqTime -= 4 * 360; // wrap the occasional +/-360deg jump from atan2
+    if (eqTime < -20) eqTime += 4 * 360;
+    return { delta: delta, eqTime: eqTime };
+  }
+
+  // Current solar elevation (degrees above/below the horizon) at a given
+  // instant - the single number that decides day vs. night.
+  function solarElevation(date){
+    var n = julianDate(date) - 2451545.0;
+    var de = sunDeclinationAndEqTime(n);
+    var utcHours = date.getUTCHours() + date.getUTCMinutes() / 60 + date.getUTCSeconds() / 3600;
+    var solarTime = utcHours + de.eqTime / 60 + LON / 15;
+    var hourAngle = toRad(15 * (solarTime - 12));
+    var latRad = toRad(LAT);
+    var elevation = Math.asin(
+      Math.sin(latRad) * Math.sin(de.delta) + Math.cos(latRad) * Math.cos(de.delta) * Math.cos(hourAngle)
+    );
+    return toDeg(elevation);
+  }
+
+  // Sunrise/sunset as decimal UTC hours on the given date, via the
+  // standard closed-form hour-angle solution (geometric horizon, i.e.
+  // elevation 0deg; real sunrise/sunset is a shade earlier/later once
+  // atmospheric refraction and the sun's own radius are added, but this
+  // is well within a minute or two of that and needs no iteration).
+  function sunriseSunsetUTC(date){
+    var noon = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), 12, 0, 0));
+    var n = julianDate(noon) - 2451545.0;
+    var de = sunDeclinationAndEqTime(n);
+    var latRad = toRad(LAT);
+    var cosH0 = (Math.sin(toRad(-0.83)) - Math.sin(latRad) * Math.sin(de.delta)) /
+                (Math.cos(latRad) * Math.cos(de.delta));
+    if (cosH0 > 1) return { sunrise: null, sunset: null };   // polar night (never happens at this latitude)
+    if (cosH0 < -1) return { sunrise: 0, sunset: 24 };        // midnight sun (never happens at this latitude)
+    var H0 = toDeg(Math.acos(cosH0));
+    var solarNoonUTC = 12 - LON / 15 - de.eqTime / 60;
+    return { sunrise: solarNoonUTC - H0 / 15, sunset: solarNoonUTC + H0 / 15 };
+  }
+
+  // Converts a decimal-UTC-hour sunset/sunrise value (as sunriseSunsetUTC
+  // returns) into the actual Date instant it falls on, then formats or
+  // compares it in genuine Prague LOCAL time via Intl - not just the raw
+  // UTC digits relabeled, which would be off by Prague's own +1h (CET)
+  // or +2h (CEST) offset.
+  function sunsetInstantFor(date){
+    var rs = sunriseSunsetUTC(date);
+    if (rs.sunset === null) return null;
+    return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), 0, 0, 0) + rs.sunset * 3600000);
+  }
+  function pragueLocalDecimalHour(date){
+    var parts = new Intl.DateTimeFormat('en-GB', {
+      timeZone:'Europe/Prague', hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:false
+    }).formatToParts(date);
+    var h = 0, m = 0, s = 0;
+    for (var i = 0; i < parts.length; i++){
+      if (parts[i].type === 'hour') h = parseInt(parts[i].value, 10) % 24;
+      else if (parts[i].type === 'minute') m = parseInt(parts[i].value, 10);
+      else if (parts[i].type === 'second') s = parseInt(parts[i].value, 10);
+    }
+    return h + m / 60 + s / 3600;
+  }
+  function fmtPragueLocal(date){
+    return date.toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit', timeZone:'Europe/Prague' });
+  }
+  // Is "now" inside the tower beam's actual nightly window - sunset until
+  // local midnight, Prague time? (Per the sourcing below, the beam runs
+  // every evening in that window; outside it - the small hours or any
+  // daylight hour - it's simply off.) Comparing Prague-local decimal
+  // hours works across the midnight rollover for free: once midnight
+  // passes, the local hour wraps back down to a small number, which is
+  // always below any real-world sunset hour, so the comparison alone
+  // correctly falls outside the window again without any extra date math.
+  function isInBeamWindow(now){
+    var sunsetInstant = sunsetInstantFor(now);
+    if (!sunsetInstant) return false;
+    return pragueLocalDecimalHour(now) >= pragueLocalDecimalHour(sunsetInstant);
+  }
+
+  // Moon phase via the synodic month (29.53058867 days) measured from a
+  // known new moon (6 Jan 2000, 18:14 UTC) - the standard simple way to
+  // get an approximate phase without full orbital elements. illum is the
+  // fraction of the disc lit (0 new, 1 full); used only to size the
+  // crescent-shadow bite on the decorative moon, not presented as a
+  // precise ephemeris.
+  function moonIllumination(date){
+    var synodic = 29.530588853;
+    var knownNewMoon = Date.UTC(2000, 0, 6, 18, 14, 0);
+    var days = (date.getTime() - knownNewMoon) / 86400000;
+    var phase = ((days % synodic) + synodic) % synodic / synodic; // 0..1, 0/1=new, .5=full
+    return (1 - Math.cos(2 * Math.PI * phase)) / 2;
+  }
+
+  function isNightNow(){ return solarElevation(nowFn()) < 0; }
+
+  // ======================================================================
+  // WEATHER - live conditions for Prague from Open-Meteo (a free, public
+  // weather API, no key required: https://open-meteo.com). Used only to
+  // drive how the sky looks (cloud cover, fog, rain/snow) and the small
+  // weather readout next to the clock - never to touch the tower's own
+  // calendar, which comes from the separate, Czech-sourced list below.
+  // ======================================================================
+  var WEATHER_CODES = {
+    0:{ kind:'clear', key:'clear' }, 1:{ kind:'clear', key:'mostlyClear' },
+    2:{ kind:'partly', key:'partlyCloudy' }, 3:{ kind:'cloudy', key:'overcast' },
+    45:{ kind:'fog', key:'foggy' }, 48:{ kind:'fog', key:'foggy' },
+    51:{ kind:'rain', key:'lightDrizzle' }, 53:{ kind:'rain', key:'drizzle' }, 55:{ kind:'rain', key:'denseDrizzle' },
+    56:{ kind:'rain', key:'freezingDrizzle' }, 57:{ kind:'rain', key:'freezingDrizzle' },
+    61:{ kind:'rain', key:'lightRain' }, 63:{ kind:'rain', key:'rain' }, 65:{ kind:'rain', key:'heavyRain' },
+    66:{ kind:'rain', key:'freezingRain' }, 67:{ kind:'rain', key:'freezingRain' },
+    71:{ kind:'snow', key:'lightSnow' }, 73:{ kind:'snow', key:'snow' }, 75:{ kind:'snow', key:'heavySnow' },
+    77:{ kind:'snow', key:'snowGrains' },
+    80:{ kind:'rain', key:'rainShowers' }, 81:{ kind:'rain', key:'rainShowers' }, 82:{ kind:'rain', key:'violentShowers' },
+    85:{ kind:'snow', key:'snowShowers' }, 86:{ kind:'snow', key:'snowShowers' },
+    95:{ kind:'storm', key:'thunderstorm' }, 96:{ kind:'storm', key:'thunderstorm' }, 99:{ kind:'storm', key:'thunderstorm' }
+  };
+  var WEATHER_ICONS = {
+    clear:'<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 1v3M12 20v3M23 12h-3M4 12H1M19.8 4.2l-2.1 2.1M6.3 17.7l-2.1 2.1M19.8 19.8l-2.1-2.1M6.3 6.3L4.2 4.2"/></g></svg>',
+    partly:'<svg viewBox="0 0 24 24" fill="none"><circle cx="9" cy="9" r="4" fill="currentColor"/><path d="M8 20a5 5 0 010-10 6 6 0 0111.6 1.8A4 4 0 0117 20H8z" fill="currentColor" opacity=".55"/></svg>',
+    cloudy:'<svg viewBox="0 0 24 24" fill="none"><path d="M6 19a5 5 0 010-10 6.5 6.5 0 0112.8 1.6A4 4 0 0118 19H6z" fill="currentColor"/></svg>',
+    fog:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h16M3 12h18M4 16h16M6 20h12"/></svg>',
+    rain:'<svg viewBox="0 0 24 24" fill="none"><path d="M6 15a5 5 0 010-10 6.5 6.5 0 0112.8 1.6A4 4 0 0118 15H6z" fill="currentColor" opacity=".8"/><g stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8 18l-1 3M13 18l-1 3M18 18l-1 3"/></g></svg>',
+    snow:'<svg viewBox="0 0 24 24" fill="none"><path d="M6 13a5 5 0 010-10 6.5 6.5 0 0112.8 1.6A4 4 0 0118 13H6z" fill="currentColor" opacity=".8"/><g stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8 18v4M8 19l-2 1M8 19l2 1M14 18v4M14 19l-2 1M14 19l2 1"/></g></svg>',
+    storm:'<svg viewBox="0 0 24 24" fill="none"><path d="M6 13a5 5 0 010-10 6.5 6.5 0 0112.8 1.6A4 4 0 0118 13H6z" fill="currentColor" opacity=".8"/><path d="M13 16l-3 5h3l-2 4 6-6h-3l2-3z" fill="currentColor"/></svg>'
+  };
+
+  var weatherState = null; // { kind, label, cloudCover(0-100), temp } - live-fetched; see effectiveWeather()
+
+  // weather_code alone is a coarse bucket (Open-Meteo rounds a whole
+  // family of conditions into "3 = overcast", say), and it can disagree
+  // with the real, separately-reported cloud_cover percentage for the
+  // same moment - which then shows up as, for instance, a "cloudy" label
+  // over a sky that isn't actually drawn very cloudy, or vice versa. Only
+  // the weather_code can tell us it's actively precipitating or foggy -
+  // cloud_cover can't distinguish those - but for the plain overcast/
+  // partly/clear distinction, this derives the LOOK directly from the
+  // real measured cloud_cover number instead of the coarse code bucket,
+  // so what's drawn always matches the actual reported sky.
+  function classifyWeather(cur){
+    var meta = WEATHER_CODES[cur.weather_code] || { kind:'partly', key:'variable' };
+    var kind = meta.kind, key = meta.key;
+    if (kind === 'clear' || kind === 'partly' || kind === 'cloudy'){
+      var cc = cur.cloud_cover;
+      if (typeof cc === 'number'){
+        if (cc >= 85){ kind = 'cloudy'; key = 'overcast'; }
+        else if (cc >= 35){ kind = 'partly'; key = 'partlyCloudy'; }
+        else { kind = 'clear'; key = meta.key === 'mostlyClear' ? meta.key : 'clear'; }
+      }
+    }
+    return { kind: kind, key: key };
+  }
+
+  // Every visitor's own browser fetches this directly from Open-Meteo (a
+  // free public API) - nothing here ever touches whatever is hosting
+  // this page itself, so the beam/weather "going live" adds no load to
+  // that host no matter how much traffic the page gets. The only thing
+  // worth pacing is each individual browser's own call rate: a 10-minute
+  // localStorage cache means a visitor who reopens or reloads the page
+  // repeatedly reuses the last fetch instead of re-requesting Open-Meteo
+  // every time, and the periodic refresh elsewhere (every 30 min while a
+  // tab stays open) keeps it current without polling aggressively.
+  var WEATHER_CACHE_KEY = 'beamWeatherCache';
+  var WEATHER_CACHE_MAX_AGE_MS = 10 * 60000;
+  function loadCachedWeather(){
+    try {
+      var raw = localStorage.getItem(WEATHER_CACHE_KEY);
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed.ts !== 'number' || !parsed.state) return null;
+      if (Date.now() - parsed.ts > WEATHER_CACHE_MAX_AGE_MS) return null;
+      return parsed.state;
+    } catch(e){ return null; }
+  }
+  function saveCachedWeather(state){
+    try { localStorage.setItem(WEATHER_CACHE_KEY, JSON.stringify({ ts: Date.now(), state: state })); } catch(e){}
+  }
+  function fetchWeather(){
+    var cached = loadCachedWeather();
+    if (cached){ weatherState = cached; return Promise.resolve(); }
+    var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + LAT + '&longitude=' + LON +
+      '&current=temperature_2m,weather_code,cloud_cover&timezone=Europe%2FPrague';
+    return fetch(url, { cache:'no-store' })
+      .then(function(res){ if (!res.ok) throw new Error('weather fetch ' + res.status); return res.json(); })
+      .then(function(data){
+        var cur = data && data.current;
+        if (!cur) throw new Error('no current weather in response');
+        var cls = classifyWeather(cur);
+        weatherState = { kind: cls.kind, key: cls.key, cloudCover: cur.cloud_cover, temp: cur.temperature_2m };
+        saveCachedWeather(weatherState);
+      })
+      .catch(function(err){
+        console.warn('Live weather unavailable, using a neutral partly-cloudy default.', err);
+        weatherState = { kind:'partly', key:'partlyCloudy', cloudCover:45, temp:null, offline:true };
+      });
+  }
+
+  function renderWeatherChip(){
+    var chip = document.getElementById('weatherChip');
+    var w = effectiveWeather();
+    if (!chip || !w) return;
+    var icon = WEATHER_ICONS[w.kind] || WEATHER_ICONS.partly;
+    var tempStr = (typeof w.temp === 'number') ? Math.round(w.temp) + '\u00b0C \u00b7 ' : '';
+    chip.innerHTML = icon + '<span>' + tempStr + weatherLabel(w.key) + '</span>';
+    chip.title = DEBUG.weatherOverride
+      ? 'Debug override - not live weather.'
+      : (w.offline
+        ? 'Live weather unavailable right now; showing a neutral default.'
+        : 'Current Prague weather, via Open-Meteo.');
+    // the chip's own text (and so the kicker's height) just changed -
+    // most importantly the first time real weather data arrives after
+    // the live fetch, which can add a temperature where there was none
+    // before. --kicker-h has to be re-measured right away, or .hero-copy
+    // below keeps using the old, smaller height and ends up overlapping
+    // the kicker instead of clearing it.
+    measureKickerHeight();
+    update();
+  }
+
+  // ======================================================================
+  // SKY RENDERING - blends a day / dusk-or-dawn / night palette by real
+  // solar elevation, desaturates it toward gray with live cloud cover,
+  // and places the sun or moon, stars, cloud deck, fog and precipitation
+  // to match.
+  // ======================================================================
+  var SKY_DAY   = { top:'#fbeee8', mid:'#f6d9cf', low:'#e9c3bb' };
+  var SKY_DUSK  = { top:'#8a6aa8', mid:'#e0784f', low:'#ff9d5c' };
+  var SKY_NIGHT = { top:'#060a1c', mid:'#131c3c', low:'#223259' };
+  var GRAY_DAY = '#aab0ad', GRAY_NIGHT = '#232a3a';
+
+  function hexToRgb(hex){
+    var h = hex.replace('#','');
+    return [parseInt(h.substr(0,2),16), parseInt(h.substr(2,2),16), parseInt(h.substr(4,2),16)];
+  }
+  function rgbToHex(rgb){
+    return '#' + rgb.map(function(v){ return Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0'); }).join('');
+  }
+  function lerpColor(a, b, t){
+    var ra = hexToRgb(a), rb = hexToRgb(b);
+    return rgbToHex([ ra[0]+(rb[0]-ra[0])*t, ra[1]+(rb[1]-ra[1])*t, ra[2]+(rb[2]-ra[2])*t ]);
+  }
+  function clamp01(v){ return Math.max(0, Math.min(1, v)); }
+  function smoothstep(edge0, edge1, x){
+    var t = clamp01((x - edge0) / (edge1 - edge0));
+    return t * t * (3 - 2 * t);
+  }
+
+  function renderSky(){
+    var now = nowFn();
+    var elevation = solarElevation(now);
+    var night = isNightNow();
+    stage.classList.toggle('is-night', night);
+
+    // 0 (full day) -> 1 (full night), with a warm dusk/dawn band mixed
+    // in around the horizon crossing rather than a flat day/night cut.
+    var nightAmount = smoothstep(8, -8, elevation);
+    var duskAmount = clamp01(1 - Math.abs(elevation) / 9);
+
+    var top = lerpColor(SKY_DAY.top, SKY_NIGHT.top, nightAmount);
+    var mid = lerpColor(SKY_DAY.mid, SKY_NIGHT.mid, nightAmount);
+    var low = lerpColor(SKY_DAY.low, SKY_NIGHT.low, nightAmount);
+    mid = lerpColor(mid, SKY_DUSK.mid, duskAmount * 0.5);
+    low = lerpColor(low, SKY_DUSK.low, duskAmount * 0.6);
+
+    var w = effectiveWeather();
+    var cloudCover = w ? clamp01(w.cloudCover / 100) : 0;
+    var kind = w ? w.kind : 'clear';
+    var isFoggy = kind === 'fog';
+    // rain/snow/storms don't just mute the sky toward gray the way a
+    // plain overcast day does - they read as genuinely darker and
+    // moodier, so these get their own extra pull toward near-black on
+    // top of the ordinary cloud-cover desaturation below.
+    var precipDarkenAmt = kind === 'storm' ? 0.32 : kind === 'rain' ? 0.22 : kind === 'snow' ? 0.14 : 0;
+
+    var gray = night ? GRAY_NIGHT : GRAY_DAY;
+    var grayAmt = cloudCover * 0.72; // was 0.55 - a fully overcast sky should go most of the way to gray, not stop halfway
+    top = lerpColor(top, gray, grayAmt);
+    mid = lerpColor(mid, gray, grayAmt);
+    low = lerpColor(low, gray, grayAmt * 0.85);
+
+    if (isFoggy){
+      // fog reads as a flat, pale, washed-out sky - distinct from the
+      // textured gray of an ordinary overcast day - so this pulls hard
+      // toward one pale tone regardless of the exact cloud-cover number.
+      var fogTone = night ? '#2f333c' : '#c9cdd2';
+      top = lerpColor(top, fogTone, 0.6);
+      mid = lerpColor(mid, fogTone, 0.65);
+      low = lerpColor(low, fogTone, 0.75);
+    }
+
+    if (precipDarkenAmt){
+      var darkTarget = night ? '#000000' : '#262a30';
+      top = lerpColor(top, darkTarget, precipDarkenAmt);
+      mid = lerpColor(mid, darkTarget, precipDarkenAmt * 0.9);
+      low = lerpColor(low, darkTarget, precipDarkenAmt * 0.75);
+    }
+
+    document.documentElement.style.setProperty('--sky-top', top);
+    document.documentElement.style.setProperty('--sky-mid', mid);
+    document.documentElement.style.setProperty('--sky-low', low);
+
+    // the town itself, not just the sky behind it, dims and desaturates
+    // with worse weather - otherwise the change between a clear day and
+    // a storm reads as "the sky changed" far more than "the weather
+    // changed."
+    var townBright = clamp01(1 - cloudCover * 0.22 - precipDarkenAmt * 0.55 - (isFoggy ? 0.1 : 0));
+    var townSat = clamp01(1 - cloudCover * 0.35 - precipDarkenAmt * 0.45 - (isFoggy ? 0.3 : 0));
+    document.documentElement.style.setProperty('--town-bright', Math.max(0.5, townBright).toFixed(3));
+    document.documentElement.style.setProperty('--town-sat', Math.max(0.3, townSat).toFixed(3));
+
+    // the hero text sits on this sky, so its own ink and halo need to
+    // flip over the same day/night transition: dark text with a white
+    // halo reads fine on the pastel day sky, but turns near-invisible
+    // on the dark night sky, where light text with a dark halo is what
+    // actually shows up.
+    document.documentElement.style.setProperty('--scene-ink', nightAmount > 0.5 ? '#eef1f7' : '#3a3a3a');
+    document.documentElement.style.setProperty('--scene-ink-soft', nightAmount > 0.5 ? '#aab3c4' : '#6b6b6b');
+    document.documentElement.style.setProperty('--scene-halo', nightAmount > 0.5 ? 'rgba(10,14,30,.85)' : '#fff');
+
+    // sun / moon arc: a simple left-to-right sweep over the course of
+    // daylight or of night, using real sunrise/sunset times so the pace
+    // matches the actual season (a short winter day, a long summer one).
+    var rs = sunriseSunsetUTC(now);
+    var utcH = now.getUTCHours() + now.getUTCMinutes()/60 + now.getUTCSeconds()/3600;
+    var sun = document.getElementById('skySun'), moon = document.getElementById('skyMoon');
+    if (rs.sunrise !== null && !night){
+      var dayFrac = clamp01((utcH - rs.sunrise) / (rs.sunset - rs.sunrise));
+      sun.style.setProperty('--sky-x', (8 + dayFrac * 84) + '%');
+      sun.style.setProperty('--sky-y', (82 - Math.sin(dayFrac * Math.PI) * 62) + '%');
+      sun.style.opacity = String(1 - nightAmount);
+      moon.style.opacity = '0';
+    } else {
+      // night: arc from this sunset to the next sunrise
+      var prevSunset = rs.sunset !== null ? rs.sunset : 18;
+      var tomorrow = new Date(now.getTime() + 86400000);
+      var rsTomorrow = sunriseSunsetUTC(tomorrow);
+      var nextSunrise = (rsTomorrow.sunrise !== null ? rsTomorrow.sunrise : 6) + 24;
+      var nowH = utcH < prevSunset ? utcH + 24 : utcH; // past local midnight
+      var nightFrac = clamp01((nowH - prevSunset) / (nextSunrise - prevSunset));
+      moon.style.setProperty('--sky-x', (8 + nightFrac * 84) + '%');
+      moon.style.setProperty('--sky-y', (82 - Math.sin(nightFrac * Math.PI) * 58) + '%');
+      moon.style.setProperty('--moon-phase', moonIllumination(now).toFixed(3));
+      moon.style.opacity = String(nightAmount);
+      sun.style.opacity = '0';
+    }
+    // clouds dim the sun/moon itself, not just the sky color around it -
+    // a thick overcast should leave at most a weak glow, not the same
+    // bright full disc as a clear sky. On top of the plain cloud-cover
+    // curve, specific weather kinds get their own extra knockdown - an
+    // overcast, rainy or stormy sky should barely show a sun/moon disc
+    // at all, not just a slightly dimmer one.
+    var sunMoonDim = 1 - cloudCover * 0.75;
+    if (isFoggy) sunMoonDim *= 0.3; // fog hides it almost completely
+    if (kind === 'cloudy') sunMoonDim *= 0.35;
+    else if (kind === 'rain') sunMoonDim *= 0.2;
+    else if (kind === 'storm') sunMoonDim *= 0.08;
+    else if (kind === 'partly') sunMoonDim *= 0.55; // a lightly clouded sky still shouldn't show a full-strength sun/moon
+    sun.style.opacity = String(parseFloat(sun.style.opacity || '0') * sunMoonDim);
+    moon.style.opacity = String(parseFloat(moon.style.opacity || '0') * sunMoonDim);
+    document.getElementById('skyStars').style.setProperty('--stars-op', String(nightAmount * (1 - cloudCover * 0.8) * 0.9));
+
+    // live weather deck: every puff cloud's opacity scales continuously
+    // and together with the real cloud cover (rather than revealing one
+    // whole cloud at a time, which is what made a fully overcast sky
+    // still look like just a few scattered, separate puffs) - each
+    // keeps its own --base-op ceiling (set in the markup) so the big
+    // background puffs and the small foreground ones still read at
+    // different strengths. Fog is ground-level haze, not a sky full of
+    // distinct cloud shapes, so its puffs stay muted even at high
+    // cloud-cover; a flat wash behind them (below) fills in the rest of
+    // an overcast sky instead.
+    // a clear sky should show no puffs at all, full stop - go by the
+    // classified weather kind rather than the raw cloud-cover percentage,
+    // since "clear" can still carry a small residual reading (5-15%) from
+    // the API that would otherwise leave a few puffs visible. Every other
+    // kind uses a curve that boosts low-to-mid cover (so a lightly-clouded
+    // "partly cloudy" day, often only 35-50% raw cover, still reads as a
+    // clearly busy sky) and then gets an extra push for the kinds that are
+    // genuinely overcast, so those look noticeably fuller still.
+    var puffCover;
+    if (kind === 'clear') puffCover = 0;
+    else if (isFoggy) puffCover = Math.min(cloudCover, 0.3);
+    else {
+      puffCover = Math.pow(cloudCover, 0.45);
+      if (kind === 'cloudy' || kind === 'rain' || kind === 'storm') puffCover = Math.min(1, puffCover * 1.35);
+    }
+    var wcEls = document.querySelectorAll('.weather-cloud');
+    // overcast/fully-cloudy skies swap the puff deck to a dedicated
+    // creamy-white cloud asset (puffF_cream.webp) instead of the dusty-
+    // rose puffs used everywhere else - those read fine as a light
+    // decorative accent against a clear sky, but on a genuinely overcast
+    // day a believable cloud bank reads as flat, creamy white/gray, not
+    // pink.
+    var useCream = (kind === 'cloudy');
+    for (var i = 0; i < wcEls.length; i++){
+      var baseOp = parseFloat(wcEls[i].style.getPropertyValue('--base-op')) || 0.6;
+      // no additive floor here any more - puffCover itself is 0 on a
+      // clear sky, and this must actually reach 0 along with it rather
+      // than leaving a faint puff visible.
+      wcEls[i].style.setProperty('--wc-op', (baseOp * puffCover).toFixed(3));
+      wcEls[i].classList.toggle('use-cream', useCream);
+    }
+    var washAmt = isFoggy ? 0 : smoothstep(0.4, 0.9, cloudCover) * 0.6;
+    var wash = document.getElementById('weatherOvercastWash');
+    wash.style.setProperty('--overcast-op', washAmt.toFixed(3));
+    wash.style.setProperty('--overcast-tint', gray);
+
+    document.getElementById('weatherFog').style.setProperty('--fog-op', isFoggy ? '0.92' : '0');
+
+    var precip = document.getElementById('precipLayer');
+    if (kind === 'rain' || kind === 'storm'){
+      precip.className = 'precip-layer is-rain';
+      precip.style.setProperty('--precip-op', '0.85');
+      ensurePrecipParticles(precip, 'rain', 60);
+    } else if (kind === 'snow'){
+      precip.className = 'precip-layer is-snow';
+      precip.style.setProperty('--precip-op', '0.9');
+      ensurePrecipParticles(precip, 'snow', 42);
+    } else {
+      precip.style.setProperty('--precip-op', '0');
+    }
+  }
+
+  // Builds one batch of particles with a little depth to them - a
+  // "nearer" drop is bigger, more opaque and falls faster, a "farther"
+  // one smaller, fainter and slower - rather than every drop being an
+  // identical dash at an identical speed. Rebuilds whenever the kind
+  // changes (rain and snow need differently-shaped particles even when
+  // the count happens to match), not just when the count does.
+  function ensurePrecipParticles(layer, kind, count){
+    if (layer.dataset.builtKind === kind && layer.childElementCount === count) return;
+    layer.dataset.builtKind = kind;
+    var html = '';
+    for (var i = 0; i < count; i++){
+      var depth = Math.random(); // 0 = far (small/faint/slow), 1 = near (big/bold/fast)
+      var x = (Math.random() * 100).toFixed(1);
+      var delay = (Math.random() * 3).toFixed(2);
+      if (kind === 'snow'){
+        var flake = (3 + depth * 4.5).toFixed(1);
+        var durSnow = (3.2 + (1 - depth) * 4.2).toFixed(2);
+        var opSnow = (0.5 + depth * 0.42).toFixed(2);
+        html += '<span class="precip-drop" style="--x:' + x + '%; --dur:' + durSnow + 's; --delay:-' + delay +
+          's; --wid:' + flake + 'px; --drop-op:' + opSnow + '"></span>';
+      } else {
+        var len = (9 + depth * 15).toFixed(0);
+        var wid = (1.3 + depth * 1.3).toFixed(1);
+        var durRain = (0.5 + (1 - depth) * 0.6).toFixed(2);
+        var opRain = (0.3 + depth * 0.5).toFixed(2);
+        html += '<span class="precip-drop" style="--x:' + x + '%; --dur:' + durRain + 's; --delay:-' + delay +
+          's; --len:' + len + 'px; --wid:' + wid + 'px; --drop-op:' + opRain + '"></span>';
+      }
+    }
+    layer.innerHTML = html;
+  }
+
+  // ======================================================================
+  // THE TOWER'S CALENDAR - every entry below is tied to a specific,
+  // named Czech source about the Žižkov Television Tower itself (or, for
+  // the tricolor, the tower's general illumination practice per its
+  // operator and Prague's own city-tourism page). Nothing here is an
+  // international "landmarks worldwide" list grafted onto this tower -
+  // if a day isn't documented as something THIS tower actually does, it
+  // isn't in this list.
+  //
+  // This used to be the whole story: České Radiokomunikace (ČRa), which
+  // owns and operates the tower, switched off its always-on night
+  // illumination some years back - per Lupa.cz, a Czech IT/telecom
+  // trade-press outlet, only the tower's required safety lighting ran by
+  // default, with full color illumination reserved for specific
+  // occasions, and the tower was otherwise simply unlit after dark.
+  //
+  // That changed on 2-3 December 2026. Tower Park Prague installed a
+  // permanent vertical laser beam at the tip - twelve Slovak-made KVANT
+  // 600 Prestige Beam units, 600W each - debuting green on 2 December
+  // for the finale of the reality show Zrádci (TV Prima's "Traitors"),
+  // then, from the very next evening, settling into blue as a standing
+  // "Paprsek míru" (Beam of Peace). Multiple Czech outlets confirm it
+  // now runs every single night, from sunset until midnight, Prague
+  // time - a real, cited, nightly default, not a guess. DEFAULT_BEAM
+  // below models that: it's what the beam shows on any ordinary night
+  // from that date onward, unless a documented occasion overrides it.
+  // Source: Metro.cz, „Žižkovská věž má nově paprsek: barvy pražské
+  // dominanty pokaždé skrývají jiný příběh“ (published 3 Dec 2026),
+  // confirming the nightly sunset-to-midnight run and the default blue
+  // as a symbol of peace.
+  //
+  // BEAM_LAUNCH marks that cutoff: before it, there was no nightly
+  // default at all (just the old occasions-only regime above), so a
+  // date earlier than this still reads as plain "unlit" when it has no
+  // documented occasion of its own.
+  // ======================================================================
+  var CONFIG = {
+    calendarFeedUrl: '', // e.g. 'https://your-endpoint.example/beam-calendar.json'
+    // Visitor analytics, off by default. Fill in a GoatCounter site code
+    // (free, no card needed, no cookies, GDPR-friendly: goatcounter.com)
+    // to turn on a page-view counter with a dashboard you can view and
+    // export from - nothing is loaded or sent anywhere until this is
+    // set. See setUpAnalytics() below for how it's wired in.
+    analyticsCode: '' // e.g. 'your-chosen-code' for https://your-chosen-code.goatcounter.com
+  };
+  var BEAM_LAUNCH_UTC = Date.UTC(2026, 11, 3); // 3 Dec 2026
+  var DEFAULT_BEAM = {
+    paint:'#2f6fed', solid:'#1c4fc7',
+    name:'Paprsek m\u00edru (Beam of Peace)',
+    reason:'This is the beam\u2019s standing default: twelve KVANT 600 Prestige Beam lasers at the tip, left blue as a symbol of peace every night since 3 December 2026. It only changes color for the specific, documented occasions below.',
+    source:'Metro.cz (3 Dec 2026)'
+  };
+  var FALLBACK_CALENDAR = [
+    { date:'2026-05-08', paint:'#2f6fed', solid:'#1c4fc7', name:'Den v\u00edt\u011bzstv\u00ed (Liberation Day)',
+      reason:'The tower is lit in the Czech tricolor, and in 2025 carried a ceremonial ascending light beam switched on by President Petr Pavel, to mark the end of the Second World War in Europe.',
+      source:'Prague City Tourism event listing (kudyznudy.cz) and Expats.cz' },
+    { date:'2026-10-01', paint:'#ff6fa5', solid:'#d23e78', name:'Estée Lauder Breast Cancer Awareness Campaign',
+      reason:'Pink lighting on the tower, as part of Estée Lauder\u2019s global Breast Cancer Awareness campaign, run in Prague for over 30 years.',
+      source:'MediaGuru.cz (Czech media-industry press), October 2025' },
+    { date:'2026-11-14', paint:'#1565c0', solid:'#0d47a1', name:'Sv\u011btov\u00fd den diabetu (World Diabetes Day)',
+      reason:'The tower was specifically lit for World Diabetes Day; blue is the day\u2019s internationally recognized symbol, the "blue circle."',
+      source:'Den\u00edk (regional Czech newspaper), photo report, 14 Nov' },
+    { date:'2026-11-17', paint:'linear-gradient(90deg,#d7263d,#f5f5f5,#2f6fed)', solid:'#2f6fed', name:'Den boje za svobodu a demokracii',
+      reason:'Czech tricolor lighting, in the nationwide tradition of lighting landmarks for the anniversary of the 1989 Velvet Revolution (buildings nationwide light up at 17:11, the time of the 1989 crackdown).',
+      source:'Prague City Tourism (prague.eu) tower profile, and the nationwide tricolor tradition per Olomouc.eu and Charles University' },
+    { date:'2026-04-02', paint:'#2f6fed', solid:'#2158c7', name:'Sv\u011btov\u00fd den porozum\u011bn\u00ed autismu (World Autism Awareness Day)',
+      reason:'The tower itself was specifically lit blue for World Autism Awareness Day, alongside other Prague landmarks.',
+      source:'Expats.cz' },
+    { date:'2026-04-17', paint:'#2ea043', solid:'#1f7a33', name:'Sv\u011btov\u00fd den hemofilie (World Hemophilia Day)',
+      reason:'The tower itself was specifically lit green for World Hemophilia Day, in the same round of lighting that turned it blue for World Autism Awareness Day two weeks earlier.',
+      source:'Expats.cz and TN.cz (tn.nova.cz), confirming it independently' },
+    { date:'2026-10-10', paint:'#8e44ad', solid:'#7d3c98', name:'Sv\u011btov\u00fd den du\u0161evn\u00edho zdrav\u00ed (World Mental Health Day)',
+      reason:'The tower is turned purple for World Mental Health Day; M\u00e9dium.cz describes it as the tower\u2019s own autumn purple lighting for this day, which falls internationally on October 10.',
+      source:'M\u00e9dium.cz (Seznam Zpr\u00e1vy): "fialov\u011b zabarven\u00fd vys\u00edla\u010d potom upozor\u0148uje na Sv\u011btov\u00fd den du\u0161evn\u00edho zdrav\u00ed"' },
+    { date:'2026-11-11', paint:'#d7263d', solid:'#a81d30', name:'Den v\u00e1le\u010dn\u00fdch veter\u00e1n\u016f (War Veterans Day)',
+      reason:'The tower is lit red for Den v\u00e1le\u010dn\u00fdch veter\u00e1n\u016f, the Czech Republic\u2019s official November 11 remembrance day for war veterans (the same date as Armistice/Remembrance Day).',
+      source:'M\u00e9dium.cz (Seznam Zpr\u00e1vy): "V listopadu zase \u010derven\u00e9 nasv\u00edcen\u00ed p\u0159ipom\u00edn\u00e1 Den v\u00e1le\u010dn\u00fdch veter\u00e1n\u016f"' },
+    { date:'2026-11-25', paint:'#d7263d', solid:'#a81d30', name:'Red Wednesday',
+      reason:'The tower is lit red for Red Wednesday, joining churches and other landmarks nationwide in highlighting persecution and discrimination linked to religious belief. (Nov. 25 is also the international Orange the World date against violence against women \u2014 M\u00e9dium.cz describes the tower lighting orange for that cause in some years \u2014 but this outlet\u2019s report, dated specifically to this year, confirms red for 2026.)',
+      source:'Expats.cz, \u201cPrague\u2019s \u017di\u017ekov Tower to glow red for religious freedom on Nov. 25\u201d (published 15 Nov 2026)' },
+    { date:'2026-12-01', paint:'#d7263d', solid:'#a81d30', name:'Sv\u011btov\u00fd den boje proti AIDS (World AIDS Day)',
+      reason:'The tower itself is wrapped in red each December 1 for World AIDS Day.',
+      source:'M\u00e9dium.cz (Seznam Zpr\u00e1vy): "1. prosince v\u011b\u017e zahaluje do \u010derven\u00e9 barvy u p\u0159\u00edle\u017eitosti Sv\u011btov\u00e9ho dne boje proti AIDS"' }
+  ];
+  var WEEKDAY_MON0 = [1,2,3,4,5,6,0]; // getDay() is Sun-first; the grid is Mon-first
+
+  // ======================================================================
+  // LANGUAGE / TRANSLATIONS - a documented occasion's name and reason used
+  // to always show as "Czech (English)" side by side, which is exactly
+  // what made long titles wrap onto so many lines. Instead, the page now
+  // shows one language at a time (English by default), picked from the
+  // selector in the nav and remembered for next visit. Citations in the
+  // "Source:" line (outlet names and any direct, verbatim quotation from
+  // that outlet) are left as originally reported, in whichever language
+  // that outlet actually published in - exactly like a bibliography entry
+  // keeps a source's own title regardless of the surrounding text's
+  // language - while the descriptive reason sentence around it is fully
+  // translated. The debug panel (a testing aid, not site content) stays
+  // English-only on purpose.
+  // ======================================================================
+  var MONTHS_I18N = {
+    en:['January','February','March','April','May','June','July','August','September','October','November','December'],
+    cs:['Leden','Únor','Březen','Duben','Květen','Červen','Červenec','Srpen','Září','Říjen','Listopad','Prosinec'],
+    de:['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'],
+    fr:['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'],
+    it:['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'],
+    pl:['Styczeń','Luty','Marzec','Kwiecień','Maj','Czerwiec','Lipiec','Sierpień','Wrzesień','Październik','Listopad','Grudzień']
+  };
+  var MONTH_NAMES = MONTHS_I18N.en;
+  var WEEKDAYS_I18N = {
+    en:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+    cs:['Po','Út','St','Čt','Pá','So','Ne'],
+    de:['Mo','Di','Mi','Do','Fr','Sa','So'],
+    fr:['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'],
+    it:['Lun','Mar','Mer','Gio','Ven','Sab','Dom'],
+    pl:['Pon','Wt','Śr','Czw','Pt','Sob','Nie']
+  };
+  var DATE_LOCALES = { en:'en-GB', cs:'cs-CZ', de:'de-DE', fr:'fr-FR', it:'it-IT', pl:'pl-PL' };
+  var LANG_NAMES = { en:'English', cs:'Čeština', de:'Deutsch', fr:'Français', it:'Italiano', pl:'Polski' };
+
+  var UI = {
+    en:{ navCalendar:'Calendar', navToday:'Today', navNextDay:'Next day',
+      introHeading:'Color Schedule',
+      introBody:'For years, the Žižkov Television Tower’s color lighting wasn’t a nightly fixture at all: České Radiokomunikace, which owns and operates the tower, had switched its always-on illumination off, lighting it only for specific, documented occasions.\n\nThat changed on 3 December 2026: Tower Park Prague installed a permanent laser beam at the tip, which debuted green for the finale of the reality show Zrádci, then – from the very next evening – settled into blue as a standing “Paprsek míru” (Beam of Peace).\n\nIt now runs every night, from sunset until midnight Prague time. The beam is blue by default, only changing color for the documented occasions available in the calendar below.\n\nAs the sources aren’t official, the schedule may not be 100% accurate.',
+      sourceLine:'Source: {src}', todayBadge:'Today',
+      clockTz:'Prague time',
+      unlit:'UNLIT', unlitRightNow:'THE BEAM IS OFF', onThisDate:'(ON THIS DATE)', selected:' (selected)',
+      tonightFromParen:' (tonight, from {time} Prague time)', shownForParen:' (shown for {date})',
+      outsideWindow:'The beam runs from sunset to midnight.\nToday from {time}:',
+      shownNotLive:'Shown for {date}, not a live observation.',
+      noOccasionToday:'No documented occasion falls on this date, and it’s before the tower’s nightly beam began (3 December 2026), so the tower is simply unlit – per Lupa.cz’s report that České Radiokomunikace switched off the tower’s always-on illumination.',
+      noOccasionPreview:'No documented occasion falls on this date, and it’s before the tower’s nightly beam began (3 December 2026), so the tower would simply be unlit.',
+      prevYear:'« Year', nextYear:'Year »', prevYearAria:'Previous year', nextYearAria:'Next year',
+      prevMonthAria:'Previous month', nextMonthAria:'Next month',
+      footer:'PRAGUE TOWER BEAM TEAM' },
+    cs:{ navCalendar:'Kalendář', navToday:'Dnes', navNextDay:'Další den',
+      introHeading:'Barevný rozvrh',
+      introBody:'Žižkovská televizní věž po léta neměla barevné nasvícení jako trvalou noční podobu: České Radiokomunikace, které věž vlastní a provozují, měly trvalé svícení vypnuté a rozsvěcely ji jen při konkrétních, doložených příležitostech.\n\nTo se změnilo 3. prosince 2026: Tower Park Prague nainstaloval na špici trvalý laserový paprsek, který se poprvé rozsvítil zeleně při finále reality show Zrádci a hned další večer se usadil v modré barvě jako stálý „Paprsek míru“.\n\nNyní svítí každý večer od západu slunce do půlnoci pražského času. Paprsek je standardně modrý a barvu mění jen při příležitostech uvedených v kalendáři níže.\n\nProtože zdroje nejsou oficiální, nemusí být harmonogram stoprocentně přesný.',
+      sourceLine:'Zdroj: {src}', todayBadge:'Dnes',
+      clockTz:'pražský čas',
+      unlit:'NESVÍTÍ', unlitRightNow:'PAPRSEK JE VYPNUTÝ', onThisDate:'(V TENTO DEN)', selected:' (vybráno)',
+      tonightFromParen:' (dnes večer, od {time} pražského času)', shownForParen:' (zobrazeno pro {date})',
+      outsideWindow:'Paprsek svítí od západu slunce do půlnoci.\nDnes od {time}:',
+      shownNotLive:'Zobrazeno pro {date}, nejde o aktuální pozorování.',
+      noOccasionToday:'Na tento den nepřipadá žádná doložená příležitost a ještě před spuštěním nočního paprsku (3. prosince 2026), takže věž jednoduše nesvítí – podle zprávy Lupa.cz o tom, že České Radiokomunikace vypnuly trvalé nasvícení věže.',
+      noOccasionPreview:'Na tento den nepřipadá žádná doložená příležitost a ještě před spuštěním nočního paprsku (3. prosince 2026), takže by věž jednoduše nesvítila.',
+      prevYear:'« Rok', nextYear:'Rok »', prevYearAria:'Předchozí rok', nextYearAria:'Další rok',
+      prevMonthAria:'Předchozí měsíc', nextMonthAria:'Další měsíc',
+      footer:'PRAGUE TOWER BEAM TEAM' },
+    de:{ navCalendar:'Kalender', navToday:'Heute', navNextDay:'Nächster Tag',
+      introHeading:'Farbplan',
+      introBody:'Jahrelang war die farbige Beleuchtung des Žižkov-Fernsehturms keine nächtliche Dauereinrichtung: České Radiokomunikace, Eigentümer und Betreiber des Turms, hatte die dauerhafte Beleuchtung abgeschaltet und ihn nur zu bestimmten, dokumentierten Anlässen beleuchtet.\n\nDas änderte sich am 3. Dezember 2026: Tower Park Prague installierte an der Spitze einen dauerhaften Laserstrahl, der zum Finale der Reality-Show Zrádci zunächst grün aufleuchtete und sich bereits am nächsten Abend als ständiger „Strahl des Friedens“ in Blau einpendelte.\n\nEr leuchtet nun jeden Abend von Sonnenuntergang bis Mitternacht Prager Zeit. Der Strahl ist standardmäßig blau und wechselt die Farbe nur zu den im Kalender unten aufgeführten Anlässen.\n\nDa die Quellen nicht offiziell sind, ist der Zeitplan möglicherweise nicht zu 100 % korrekt.',
+      sourceLine:'Quelle: {src}', todayBadge:'Heute',
+      clockTz:'Prager Zeit',
+      unlit:'UNBELEUCHTET', unlitRightNow:'DER STRAHL IST AUS', onThisDate:'(AN DIESEM TAG)', selected:' (ausgewählt)',
+      tonightFromParen:' (heute Abend, ab {time} Prager Zeit)', shownForParen:' (angezeigt für {date})',
+      outsideWindow:'Der Strahl leuchtet von Sonnenuntergang bis Mitternacht.\nHeute ab {time}:',
+      shownNotLive:'Angezeigt für {date}, keine Live-Beobachtung.',
+      noOccasionToday:'An diesem Datum fällt kein dokumentierter Anlass, und es liegt vor dem Start des nächtlichen Strahls (3. Dezember 2026), daher ist der Turm schlicht unbeleuchtet – laut einem Bericht von Lupa.cz, dass České Radiokomunikace die Dauerbeleuchtung des Turms abgeschaltet hat.',
+      noOccasionPreview:'An diesem Datum fällt kein dokumentierter Anlass, und es liegt vor dem Start des nächtlichen Strahls (3. Dezember 2026), daher wäre der Turm schlicht unbeleuchtet.',
+      prevYear:'« Jahr', nextYear:'Jahr »', prevYearAria:'Vorheriges Jahr', nextYearAria:'Nächstes Jahr',
+      prevMonthAria:'Vorheriger Monat', nextMonthAria:'Nächster Monat',
+      footer:'PRAGUE TOWER BEAM TEAM' },
+    fr:{ navCalendar:'Calendrier', navToday:'Aujourd’hui', navNextDay:'Jour suivant',
+      introHeading:'Programme des couleurs',
+      introBody:'Pendant des années, l’éclairage coloré de la tour de télévision de Žižkov n’était pas un dispositif nocturne permanent : České Radiokomunikace, propriétaire et exploitant de la tour, avait éteint l’illumination permanente et ne l’allumait que pour des occasions précises et documentées.\n\nCela a changé le 3 décembre 2026 : Tower Park Prague a installé un faisceau laser permanent à son sommet, qui s’est d’abord allumé en vert pour la finale de l’émission de téléréalité Zrádci, puis – dès le soir suivant – s’est fixé en bleu comme un « Rayon de la Paix » permanent.\n\nIl brille désormais chaque soir du coucher du soleil à minuit, heure de Prague. Le faisceau est bleu par défaut et ne change de couleur que pour les occasions indiquées dans le calendrier ci-dessous.\n\nLes sources n’étant pas officielles, le calendrier peut ne pas être exact à 100 %.',
+      sourceLine:'Source : {src}', todayBadge:'Aujourd’hui',
+      clockTz:'heure de Prague',
+      unlit:'ÉTEINTE', unlitRightNow:'LE FAISCEAU EST ÉTEINT', onThisDate:'(CE JOUR-LÀ)', selected:' (sélectionné)',
+      tonightFromParen:' (ce soir, à partir de {time}, heure de Prague)', shownForParen:' (affiché pour le {date})',
+      outsideWindow:'Le faisceau brille du coucher du soleil à minuit.\nAujourd’hui à partir de {time} :',
+      shownNotLive:'Affiché pour le {date}, pas une observation en direct.',
+      noOccasionToday:'Aucune occasion documentée ne tombe à cette date, et elle précède le lancement du faisceau nocturne (3 décembre 2026), donc la tour est simplement éteinte – selon un rapport de Lupa.cz indiquant que České Radiokomunikace a éteint l’illumination permanente de la tour.',
+      noOccasionPreview:'Aucune occasion documentée ne tombe à cette date, et elle précède le lancement du faisceau nocturne (3 décembre 2026), donc la tour serait simplement éteinte.',
+      prevYear:'« Année', nextYear:'Année »', prevYearAria:'Année précédente', nextYearAria:'Année suivante',
+      prevMonthAria:'Mois précédent', nextMonthAria:'Mois suivant',
+      footer:'PRAGUE TOWER BEAM TEAM' },
+    it:{ navCalendar:'Calendario', navToday:'Oggi', navNextDay:'Giorno successivo',
+      introHeading:'Programma dei colori',
+      introBody:'Per anni, l’illuminazione colorata della Torre della televisione di Žižkov non è stata affatto un elemento fisso notturno: České Radiokomunikace, proprietà e gestore della torre, aveva spento l’illuminazione permanente, accendendola solo per occasioni specifiche e documentate.\n\nQuesto è cambiato il 3 dicembre 2026: Tower Park Prague ha installato un fascio laser permanente sulla punta, che ha debuttato in verde per la finale del reality show Zrádci, per poi – già dalla sera successiva – stabilizzarsi in blu come un „Raggio di Pace“ permanente.\n\nOra illumina ogni sera dal tramonto a mezzanotte, ora di Praga. Il fascio è blu per impostazione predefinita e cambia colore solo per le occasioni indicate nel calendario qui sotto.\n\nPoiché le fonti non sono ufficiali, il calendario potrebbe non essere accurato al 100%.',
+      sourceLine:'Fonte: {src}', todayBadge:'Oggi',
+      clockTz:'ora di Praga',
+      unlit:'SPENTA', unlitRightNow:'IL FASCIO È SPENTO', onThisDate:'(IN QUESTA DATA)', selected:' (selezionato)',
+      tonightFromParen:' (stasera, dalle {time}, ora di Praga)', shownForParen:' (mostrato per il {date})',
+      outsideWindow:'Il fascio illumina dal tramonto a mezzanotte.\nOggi dalle {time}:',
+      shownNotLive:'Mostrato per il {date}, non è un’osservazione in diretta.',
+      noOccasionToday:'Nessuna occasione documentata cade in questa data, ed è precedente all’avvio del fascio notturno (3 dicembre 2026), quindi la torre è semplicemente spenta – secondo un rapporto di Lupa.cz secondo cui České Radiokomunikace ha spento l’illuminazione permanente della torre.',
+      noOccasionPreview:'Nessuna occasione documentata cade in questa data, ed è precedente all’avvio del fascio notturno (3 dicembre 2026), quindi la torre sarebbe semplicemente spenta.',
+      prevYear:'« Anno', nextYear:'Anno »', prevYearAria:'Anno precedente', nextYearAria:'Anno successivo',
+      prevMonthAria:'Mese precedente', nextMonthAria:'Mese successivo',
+      footer:'PRAGUE TOWER BEAM TEAM' },
+    pl:{ navCalendar:'Kalendarz', navToday:'Dzisiaj', navNextDay:'Następny dzień',
+      introHeading:'Harmonogram kolorów',
+      introBody:'Przez lata kolorowe oświetlenie wieży telewizyjnej na Žižkovie nie było stałym elementem nocnym: České Radiokomunikace, właściciel i operator wieży, wyłączył stałe oświetlenie i zapalał je tylko z okazji konkretnych, udokumentowanych wydarzeń.\n\nZmieniło się to 3 grudnia 2026 roku: Tower Park Prague zainstalował na szczycie stały promień lasera, który zadebiutował na zielono z okazji finału programu rozrywkowego Zrádci, a już następnego wieczoru ustabilizował się na niebiesko jako stały „Promień Pokoju”.\n\nTeraz świeci każdego wieczoru od zachodu słońca do północy czasu praskiego. Promień jest domyślnie niebieski i zmienia kolor tylko z okazji wydarzeń podanych w kalendarzu poniżej.\n\nPonieważ źródła nie są oficjalne, harmonogram może nie być w 100% dokładny.',
+      sourceLine:'Źródło: {src}', todayBadge:'Dzisiaj',
+      clockTz:'czas praski',
+      unlit:'NIEOŚWIETLONA', unlitRightNow:'PROMIEŃ JEST WYŁĄCZONY', onThisDate:'(W TYM DNIU)', selected:' (wybrano)',
+      tonightFromParen:' (dziś wieczorem, od {time} czasu praskiego)', shownForParen:' (pokazano dla {date})',
+      outsideWindow:'Promień świeci od zachodu słońca do północy.\nDziś od {time}:',
+      shownNotLive:'Pokazano dla {date}, nie jest to obserwacja na żywo.',
+      noOccasionToday:'Żadne udokumentowane wydarzenie nie przypada tego dnia, a data jest wcześniejsza niż uruchomienie nocnego promienia (3 grudnia 2026), więc wieża jest po prostu nieoświetlona – zgodnie z doniesieniem Lupa.cz, że České Radiokomunikace wyłączyło stałe oświetlenie wieży.',
+      noOccasionPreview:'Żadne udokumentowane wydarzenie nie przypada tego dnia, a data jest wcześniejsza niż uruchomienie nocnego promienia (3 grudnia 2026), więc wieża byłaby po prostu nieoświetlona.',
+      prevYear:'« Rok', nextYear:'Rok »', prevYearAria:'Poprzedni rok', nextYearAria:'Następny rok',
+      prevMonthAria:'Poprzedni miesiąc', nextMonthAria:'Następny miesiąc',
+      footer:'PRAGUE TOWER BEAM TEAM' }
+  };
+
+  var WEATHER_TEXT = {
+    en:{ clear:'Clear', mostlyClear:'Mostly clear', partlyCloudy:'Partly cloudy', overcast:'Overcast', foggy:'Foggy',
+      lightDrizzle:'Light drizzle', drizzle:'Drizzle', denseDrizzle:'Dense drizzle', freezingDrizzle:'Freezing drizzle',
+      lightRain:'Light rain', rain:'Rain', heavyRain:'Heavy rain', freezingRain:'Freezing rain',
+      lightSnow:'Light snow', snow:'Snow', heavySnow:'Heavy snow', snowGrains:'Snow grains',
+      rainShowers:'Rain showers', violentShowers:'Violent showers', snowShowers:'Snow showers',
+      thunderstorm:'Thunderstorm', variable:'Variable' },
+    cs:{ clear:'Jasno', mostlyClear:'Převažně jasno', partlyCloudy:'Polojasno', overcast:'Zataeno', foggy:'Mlha',
+      lightDrizzle:'Slabé mrholení', drizzle:'Mrholení', denseDrizzle:'Silné mrholení', freezingDrizzle:'Mrznoucí mrholení',
+      lightRain:'Slabý déšť', rain:'Déšť', heavyRain:'Silný déšť', freezingRain:'Mrznoucí déšť',
+      lightSnow:'Slabé sněžení', snow:'Sněžení', heavySnow:'Silné sněžení', snowGrains:'Sněhová zrna',
+      rainShowers:'Přeháňky', violentShowers:'Silné přeháňky', snowShowers:'Sněhové přeháňky',
+      thunderstorm:'Bouřka', variable:'Proměnlivé' },
+    de:{ clear:'Klar', mostlyClear:'Überwiegend klar', partlyCloudy:'Teilweise bewölkt', overcast:'Bedeckt', foggy:'Nebel',
+      lightDrizzle:'Leichter Nieselregen', drizzle:'Nieselregen', denseDrizzle:'Starker Nieselregen', freezingDrizzle:'Gefrierender Nieselregen',
+      lightRain:'Leichter Regen', rain:'Regen', heavyRain:'Starker Regen', freezingRain:'Gefrierender Regen',
+      lightSnow:'Leichter Schneefall', snow:'Schneefall', heavySnow:'Starker Schneefall', snowGrains:'Schneegriesel',
+      rainShowers:'Regenschauer', violentShowers:'Heftige Schauer', snowShowers:'Schneeschauer',
+      thunderstorm:'Gewitter', variable:'Wechselhaft' },
+    fr:{ clear:'Dégagé', mostlyClear:'Plutôt dégagé', partlyCloudy:'Partiellement nuageux', overcast:'Couvert', foggy:'Brouillard',
+      lightDrizzle:'Légère bruine', drizzle:'Bruine', denseDrizzle:'Forte bruine', freezingDrizzle:'Bruine verglaçante',
+      lightRain:'Pluie faible', rain:'Pluie', heavyRain:'Forte pluie', freezingRain:'Pluie verglaçante',
+      lightSnow:'Neige faible', snow:'Neige', heavySnow:'Forte neige', snowGrains:'Grains de neige',
+      rainShowers:'Averses de pluie', violentShowers:'Averses violentes', snowShowers:'Averses de neige',
+      thunderstorm:'Orage', variable:'Variable' },
+    it:{ clear:'Sereno', mostlyClear:'Prevalentemente sereno', partlyCloudy:'Parzialmente nuvoloso', overcast:'Coperto', foggy:'Nebbia',
+      lightDrizzle:'Pioviggine leggera', drizzle:'Pioviggine', denseDrizzle:'Pioviggine intensa', freezingDrizzle:'Pioviggine gelata',
+      lightRain:'Pioggia leggera', rain:'Pioggia', heavyRain:'Pioggia intensa', freezingRain:'Pioggia gelata',
+      lightSnow:'Neve leggera', snow:'Neve', heavySnow:'Neve intensa', snowGrains:'Granelli di neve',
+      rainShowers:'Rovesci di pioggia', violentShowers:'Rovesci violenti', snowShowers:'Rovesci di neve',
+      thunderstorm:'Temporale', variable:'Variabile' },
+    pl:{ clear:'Bezchmurnie', mostlyClear:'Prawie bezchmurnie', partlyCloudy:'Częściowe zachmurzenie', overcast:'Zachmurzenie całkowite', foggy:'Mgła',
+      lightDrizzle:'Słaba mrzawka', drizzle:'Mrzawka', denseDrizzle:'Silna mrzawka', freezingDrizzle:'Marznąca mrzawka',
+      lightRain:'Słaby deszcz', rain:'Deszcz', heavyRain:'Silny deszcz', freezingRain:'Marznący deszcz',
+      lightSnow:'Słaby śnieg', snow:'Śnieg', heavySnow:'Silny śnieg', snowGrains:'Ziarna śniegu',
+      rainShowers:'Przelotne opady deszczu', violentShowers:'Gwałtowne ulewy', snowShowers:'Przelotne opady śniegu',
+      thunderstorm:'Burza', variable:'Zmienne' }
+  };
+
+  // name/reason per occasion, by language; the "Source:" line itself is
+  // never looked up here (see the note above) - it always uses the
+  // original FALLBACK_CALENDAR/DEFAULT_BEAM `source` field untranslated.
+  var EVENT_I18N = {
+    'default':{
+      en:{ name:'Beam of Peace', reason:'The default beam color: twelve KVANT 600 Prestige Beam lasers at the tip, left blue as a symbol of peace every night since 3 December 2026. It only changes color for specific occasions.' },
+      cs:{ name:'Paprsek míru', reason:'Výchozí barva paprsku: dvanáct laserů KVANT 600 Prestige Beam na špici věže, ponechané v modré barvě jako symbol míru každý večer od 3. prosince 2026. Barvu mění jen při konkrétních příležitostech.' },
+      de:{ name:'Strahl des Friedens', reason:'Die Standardfarbe des Strahls: zwölf KVANT-600-Prestige-Beam-Laser an der Spitze, seit dem 3. Dezember 2026 jeden Abend blau belassen als Symbol des Friedens. Er wechselt die Farbe nur zu bestimmten Anlässen.' },
+      fr:{ name:'Rayon de la Paix', reason:'La couleur par défaut du faisceau : douze lasers KVANT 600 Prestige Beam au sommet, laissés en bleu comme symbole de paix chaque soir depuis le 3 décembre 2026. Il ne change de couleur que pour des occasions précises.' },
+      it:{ name:'Raggio di Pace', reason:'Il colore predefinito del fascio: dodici laser KVANT 600 Prestige Beam sulla punta, lasciati blu come simbolo di pace ogni sera dal 3 dicembre 2026. Cambia colore solo per occasioni specifiche.' },
+      pl:{ name:'Promień Pokoju', reason:'Domyślny kolor promienia: dwanaście laserów KVANT 600 Prestige Beam na szczycie, pozostawionych na niebiesko jako symbol pokoju każdego wieczoru od 3 grudnia 2026 roku. Kolor zmienia się tylko z okazji konkretnych wydarzeń.' }
+    },
+    '2026-05-08':{
+      en:{ name:'Liberation Day', reason:'The tower is lit in the Czech tricolor, and in 2025 carried a ceremonial ascending light beam switched on by President Petr Pavel, to mark the end of the Second World War in Europe.' },
+      cs:{ name:'Den vítězství', reason:'Věž je nasvícena v české trikolóře a v roce 2025 nesla slavnostní vzestupný světelný paprsek, který zapnul prezident Petr Pavel na památku konce druhé světové války v Evropě.' },
+      de:{ name:'Tag des Sieges', reason:'Der Turm ist in der tschechischen Trikolore beleuchtet und trug 2025 einen zeremoniellen, aufsteigenden Lichtstrahl, der von Präsident Petr Pavel zum Gedenken an das Ende des Zweiten Weltkriegs in Europa eingeschaltet wurde.' },
+      fr:{ name:'Jour de la Libération', reason:'La tour est illuminée aux couleurs du drapeau tchèque et, en 2025, portait un faisceau lumineux ascendant cérémoniel, allumé par le président Petr Pavel pour marquer la fin de la Seconde Guerre mondiale en Europe.' },
+      it:{ name:'Giorno della Liberazione', reason:'La torre è illuminata con i colori della bandiera ceca e nel 2025 ha portato un fascio di luce ascendente cerimoniale, acceso dal presidente Petr Pavel per commemorare la fine della Seconda guerra mondiale in Europa.' },
+      pl:{ name:'Dzień Zwycięstwa', reason:'Wieża jest podświetlona w barwach czeskiej flagi, a w 2025 roku niosła uroczysty, wznoszący się promień światła włączony przez prezydenta Petra Pavla dla upamiętnienia końca II wojny światowej w Europie.' }
+    },
+    '2026-10-01':{
+      en:{ name:'Estée Lauder Breast Cancer Awareness Campaign', reason:'Pink lighting on the tower, as part of Estée Lauder’s global Breast Cancer Awareness campaign, run in Prague for over 30 years.' },
+      cs:{ name:'Estée Lauder Breast Cancer Awareness Campaign', reason:'Růžové nasvícení věže v rámci celosvětové kampaně Estée Lauder na podporu povědomí o rakovině prsu, která v Praze probíhá už přes 30 let.' },
+      de:{ name:'Estée Lauder Breast Cancer Awareness Campaign', reason:'Pinke Beleuchtung des Turms im Rahmen der weltweiten Brustkrebs-Aufklärungskampagne von Estée Lauder, die in Prag seit über 30 Jahren stattfindet.' },
+      fr:{ name:'Estée Lauder Breast Cancer Awareness Campaign', reason:'Éclairage rose de la tour dans le cadre de la campagne mondiale de sensibilisation au cancer du sein d’Estée Lauder, menée à Prague depuis plus de 30 ans.' },
+      it:{ name:'Estée Lauder Breast Cancer Awareness Campaign', reason:'Illuminazione rosa della torre nell’ambito della campagna globale di sensibilizzazione sul tumore al seno di Estée Lauder, condotta a Praga da oltre 30 anni.' },
+      pl:{ name:'Estée Lauder Breast Cancer Awareness Campaign', reason:'Różowe podświetlenie wieży w ramach globalnej kampanii Estée Lauder na rzecz świadomości raka piersi, prowadzonej w Pradze od ponad 30 lat.' }
+    },
+    '2026-11-14':{
+      en:{ name:'World Diabetes Day', reason:'The tower was specifically lit for World Diabetes Day; blue is the day’s internationally recognized symbol, the "blue circle."' },
+      cs:{ name:'Světový den diabetu', reason:'Věž byla nasvícena speciálně u příležitosti Světového dne diabetu; modrá barva je mezinárodně uznávaným symbolem tohoto dne, tzv. „modrým kruhem“.' },
+      de:{ name:'Weltdiabetestag', reason:'Der Turm wurde eigens zum Weltdiabetestag beleuchtet; Blau ist das international anerkannte Symbol des Tages, der „blaue Kreis“.' },
+      fr:{ name:'Journée mondiale du diabète', reason:'La tour a été spécialement illuminée pour la Journée mondiale du diabète ; le bleu est le symbole internationalement reconnu de cette journée, le « cercle bleu ».' },
+      it:{ name:'Giornata mondiale del diabete', reason:'La torre è stata illuminata appositamente per la Giornata mondiale del diabete; il blu è il simbolo riconosciuto a livello internazionale di questa giornata, il „cerchio blu“.' },
+      pl:{ name:'Światowy Dzień Cukrzycy', reason:'Wieża została podświetlona specjalnie z okazji Światowego Dnia Cukrzycy; niebieski to międzynarodowo uznany symbol tego dnia, tzw. „niebieskie koło”.' }
+    },
+    '2026-11-17':{
+      en:{ name:'Struggle for Freedom and Democracy Day', reason:'Czech tricolor lighting, in the nationwide tradition of lighting landmarks for the anniversary of the 1989 Velvet Revolution (buildings nationwide light up at 17:11, the time of the 1989 crackdown).' },
+      cs:{ name:'Den boje za svobodu a demokracii', reason:'Nasvícení v české trikolóře, v souladu s celostátní tradicí nasvěcování významných staveb k výročí sametové revoluce z roku 1989 (budovy po celé zemi se rozsvěcují v 17:11, v čase zákroku z roku 1989).' },
+      de:{ name:'Tag des Kampfes für Freiheit und Demokratie', reason:'Beleuchtung in der tschechischen Trikolore, gemäß der landesweiten Tradition, Wahrzeichen zum Jahrestag der Samtenen Revolution von 1989 zu beleuchten (landesweit leuchten Gebäude um 17:11 Uhr auf, dem Zeitpunkt des gewaltsamen Vorgehens von 1989).' },
+      fr:{ name:'Journée de la lutte pour la liberté et la démocratie', reason:'Éclairage aux couleurs du drapeau tchèque, selon la tradition nationale d’illuminer des monuments pour l’anniversaire de la Révolution de velours de 1989 (des bâtiments dans tout le pays s’illuminent à 17h11, heure de la répression de 1989).' },
+      it:{ name:'Giornata della lotta per la libertà e la democrazia', reason:'Illuminazione nei colori della bandiera ceca, secondo la tradizione nazionale di illuminare i monumenti per l’anniversario della Rivoluzione di velluto del 1989 (in tutto il paese gli edifici si illuminano alle 17:11, l’ora della repressione del 1989).' },
+      pl:{ name:'Dzień Walki o Wolność i Demokrację', reason:'Podświetlenie w barwach czeskiej flagi, zgodnie z ogólnokrajową tradycją podświetlania zabytków z okazji rocznicy aksamitnej rewolucji z 1989 roku (budynki w całym kraju rozjaśniają się o 17:11, godzinie pacyfikacji z 1989 roku).' }
+    },
+    '2026-04-02':{
+      en:{ name:'World Autism Awareness Day', reason:'The tower itself was specifically lit blue for World Autism Awareness Day, alongside other Prague landmarks.' },
+      cs:{ name:'Světový den porozumění autismu', reason:'Věž byla spolu s dalšími pražskými památkami speciálně nasvícena modrě u příležitosti Světového dne porozumění autismu.' },
+      de:{ name:'Welt-Autismus-Tag', reason:'Der Turm wurde zusammen mit anderen Prager Wahrzeichen eigens blau beleuchtet, zum Welt-Autismus-Tag.' },
+      fr:{ name:'Journée mondiale de sensibilisation à l’autisme', reason:'La tour elle-même a été spécialement illuminée en bleu pour la Journée mondiale de sensibilisation à l’autisme, aux côtés d’autres monuments de Prague.' },
+      it:{ name:'Giornata mondiale della consapevolezza sull’autismo', reason:'La torre stessa è stata illuminata appositamente di blu per la Giornata mondiale della consapevolezza sull’autismo, insieme ad altri monumenti di Praga.' },
+      pl:{ name:'Światowy Dzień Świadomości Autyzmu', reason:'Sama wieża została specjalnie podświetlona na niebiesko z okazji Światowego Dnia Świadomości Autyzmu, podobnie jak inne zabytki Pragi.' }
+    },
+    '2026-04-17':{
+      en:{ name:'World Hemophilia Day', reason:'The tower itself was specifically lit green for World Hemophilia Day, in the same round of lighting that turned it blue for World Autism Awareness Day two weeks earlier.' },
+      cs:{ name:'Světový den hemofilie', reason:'Věž byla speciálně nasvícena zeleně u příležitosti Světového dne hemofilie, ve stejném kole nasvěcování, které ji o dva týdny dříve zbarvilo modrě u příležitosti Světového dne porozumění autismu.' },
+      de:{ name:'Welt-Hämophilie-Tag', reason:'Der Turm wurde eigens grün beleuchtet zum Welt-Hämophilie-Tag, in derselben Beleuchtungsrunde, die ihn zwei Wochen zuvor zum Welt-Autismus-Tag blau erstrahlen ließ.' },
+      fr:{ name:'Journée mondiale de l’hémophilie', reason:'La tour elle-même a été spécialement illuminée en vert pour la Journée mondiale de l’hémophilie, lors de la même série d’illuminations qui l’avait colorée en bleu pour la Journée mondiale de sensibilisation à l’autisme deux semaines plus tôt.' },
+      it:{ name:'Giornata mondiale dell’emofilia', reason:'La torre stessa è stata illuminata appositamente di verde per la Giornata mondiale dell’emofilia, nello stesso ciclo di illuminazioni che l’aveva colorata di blu per la Giornata mondiale della consapevolezza sull’autismo due settimane prima.' },
+      pl:{ name:'Światowy Dzień Hemofilii', reason:'Sama wieża została specjalnie podświetlona na zielono z okazji Światowego Dnia Hemofilii, w tej samej serii podświetleń, która dwa tygodnie wcześniej zabarwiła ją na niebiesko z okazji Światowego Dnia Świadomości Autyzmu.' }
+    },
+    '2026-10-10':{
+      en:{ name:'World Mental Health Day', reason:'The tower is turned purple for World Mental Health Day; Médium.cz describes it as the tower’s own autumn purple lighting for this day, which falls internationally on October 10.' },
+      cs:{ name:'Světový den duševního zdraví', reason:'Věž se zbarvuje do fialova u příležitosti Světového dne duševního zdraví; Médium.cz to popisuje jako vlastní podzimní fialové nasvícení věže k tomuto dni, který mezinárodně připadá na 10. října.' },
+      de:{ name:'Welttag der seelischen Gesundheit', reason:'Der Turm erstrahlt lila zum Welttag der seelischen Gesundheit; Médium.cz beschreibt es als die herbstliche lila Beleuchtung des Turms zu diesem Tag, der international auf den 10. Oktober fällt.' },
+      fr:{ name:'Journée mondiale de la santé mentale', reason:'La tour devient violette pour la Journée mondiale de la santé mentale ; Médium.cz décrit cela comme l’illumination violette automnale propre à la tour pour cette journée, qui tombe internationalement le 10 octobre.' },
+      it:{ name:'Giornata mondiale della salute mentale', reason:'La torre diventa viola per la Giornata mondiale della salute mentale; Médium.cz la descrive come l’illuminazione viola autunnale propria della torre per questa giornata, che cade a livello internazionale il 10 ottobre.' },
+      pl:{ name:'Światowy Dzień Zdrowia Psychicznego', reason:'Wieża przybiera fioletową barwę z okazji Światowego Dnia Zdrowia Psychicznego; Médium.cz opisuje to jako własne, jesienne fioletowe podświetlenie wieży na ten dzień, który międzynarodowo przypada na 10 października.' }
+    },
+    '2026-11-11':{
+      en:{ name:'War Veterans Day', reason:'The tower is lit red for War Veterans Day, the Czech Republic’s official November 11 remembrance day for war veterans (the same date as Armistice/Remembrance Day).' },
+      cs:{ name:'Den válečných veteránů', reason:'Věž je nasvícena červeně u příležitosti Dne válečných veteránů, oficiálního českého pietního dne 11. listopadu věnovaného válečným veteránům (stejné datum jako mezinárodní Den válečných veteránů).' },
+      de:{ name:'Tag der Kriegsveteranen', reason:'Der Turm ist rot beleuchtet zum Tag der Kriegsveteranen, dem offiziellen tschechischen Gedenktag am 11. November für Kriegsveteranen (dasselbe Datum wie der internationale Waffenstillstandstag).' },
+      fr:{ name:'Journée des vétérans de guerre', reason:'La tour est illuminée en rouge pour la Journée des vétérans de guerre, la journée officielle tchèque du 11 novembre dédiée aux vétérans de guerre (la même date que le Jour de l’Armistice).' },
+      it:{ name:'Giornata dei veterani di guerra', reason:'La torre è illuminata di rosso per la Giornata dei veterani di guerra, la giornata commemorativa ufficiale ceca dell’1–1 novembre dedicata ai veterani di guerra (la stessa data dell’Armistizio).' },
+      pl:{ name:'Dzień Weteranów Wojennych', reason:'Wieża jest podświetlona na czerwono z okazji Dnia Weteranów Wojennych, oficjalnego czeskiego dnia pamięci 11 listopada poświęconego weteranom wojennym (ta sama data co międzynarodowy Dzień Weterana).' }
+    },
+    '2026-11-25':{
+      en:{ name:'Red Wednesday', reason:'The tower is lit red for Red Wednesday, joining churches and other landmarks nationwide in highlighting persecution and discrimination linked to religious belief. (Nov. 25 is also the international Orange the World date against violence against women - Médium.cz describes the tower lighting orange for that cause in some years - but this outlet’s report, dated specifically to this year, confirms red for 2026.)' },
+      cs:{ name:'Red Wednesday', reason:'Věž je nasvícena červeně u příležitosti Red Wednesday, spolu s kostely a dalšími památkami po celé zemi, které upozorňují na pronásledování a diskriminaci na náboženském základě. (25. listopad je také mezinárodním dnem Orange the World proti násilí na ženách – Médium.cz v některých letech popísalo oranžové nasvícení věže pro tuto příčinu – ale zpráva tohoto média, datovaná konkrétně k letosšnímu roku, potvrzuje pro rok 2026 červenou.)' },
+      de:{ name:'Red Wednesday', reason:'Der Turm ist rot beleuchtet zum Red Wednesday und reiht sich damit neben Kirchen und anderen Wahrzeichen landesweit ein, die auf Verfolgung und Diskriminierung aufgrund religiöser Überzeugung aufmerksam machen. (Der 25. November ist auch der internationale Orange-the-World-Tag gegen Gewalt an Frauen – Médium.cz beschreibt in manchen Jahren eine orangefarbene Beleuchtung des Turms zu diesem Anlass – doch der speziell auf dieses Jahr datierte Bericht dieses Mediums bestätigt für 2026 Rot.)' },
+      fr:{ name:'Red Wednesday', reason:'La tour est illuminée en rouge pour le Red Wednesday, rejoignant des églises et d’autres monuments à travers le pays pour mettre en lumière les persécutions et discriminations liées à la croyance religieuse. (Le 25 novembre est aussi la date internationale Orange the World contre la violence envers les femmes – Médium.cz décrit certaines années un éclairage orange de la tour pour cette cause – mais le rapport de ce média, daté spécifiquement de cette année, confirme le rouge pour 2026.)' },
+      it:{ name:'Red Wednesday', reason:'La torre è illuminata di rosso per il Red Wednesday, unendosi a chiese e altri monumenti in tutto il paese nel mettere in luce le persecuzioni e le discriminazioni legate al credo religioso. (Il 25 novembre è anche la data internazionale di Orange the World contro la violenza sulle donne – Médium.cz descrive in alcuni anni un’illuminazione arancione della torre per quella causa – ma il rapporto di questa testata, datato specificamente a quest’anno, conferma il rosso per il 2026.)' },
+      pl:{ name:'Red Wednesday', reason:'Wieża jest podświetlona na czerwono z okazji Red Wednesday, dołączając do kościołów i innych zabytków w całym kraju, które zwracają uwagę na prześladowania i dyskryminację związane z wyznaniem. (25 listopada to także międzynarodowa data Orange the World przeciwko przemocy wobec kobiet – Médium.cz opisuje w niektórych latach pomarańczowe podświetlenie wieży z tej okazji – ale doniesienie tego medium, datowane konkretnie na ten rok, potwierdza czerwony kolor dla 2026 roku.)' }
+    },
+    '2026-12-01':{
+      en:{ name:'World AIDS Day', reason:'The tower itself is wrapped in red each December 1 for World AIDS Day.' },
+      cs:{ name:'Světový den boje proti AIDS', reason:'Věž se každého 1. prosince zahaluje do červené barvy u příležitosti Světového dne boje proti AIDS.' },
+      de:{ name:'Welt-Aids-Tag', reason:'Der Turm wird jeden 1. Dezember in Rot gehüllt, zum Welt-Aids-Tag.' },
+      fr:{ name:'Journée mondiale de lutte contre le sida', reason:'La tour elle-même est drapée de rouge chaque 1er décembre pour la Journée mondiale de lutte contre le sida.' },
+      it:{ name:'Giornata mondiale contro l’AIDS', reason:'La torre stessa viene avvolta di rosso ogni 1° dicembre per la Giornata mondiale contro l’AIDS.' },
+      pl:{ name:'Światowy Dzień AIDS', reason:'Sama wieża spowita jest na czerwono każdego 1 grudnia z okazji Światowego Dnia AIDS.' }
+    }
+  };
+
+  var LANG = 'en';
+  function loadSavedLang(){
+    try { var saved = localStorage.getItem('beamLang'); if (saved && UI[saved]) return saved; } catch(e){}
+    return 'en';
+  }
+  function saveLang(l){ try { localStorage.setItem('beamLang', l); } catch(e){} }
+  LANG = loadSavedLang();
+
+  function tr(key){ var v = UI[LANG] && UI[LANG][key]; return (v == null) ? (UI.en[key] == null ? '' : UI.en[key]) : v; }
+  function fmtTr(key, vars){
+    var s = tr(key);
+    if (vars) for (var k in vars){ s = s.split('{' + k + '}').join(vars[k]); }
+    return s;
+  }
+  function weatherLabel(key){ var d = WEATHER_TEXT[LANG] || WEATHER_TEXT.en; return d[key] || WEATHER_TEXT.en[key] || key; }
+  function eventKeyFor(ev){ return (ev === DEFAULT_BEAM) ? 'default' : ev.date; }
+  function eventName(ev){
+    var e = EVENT_I18N[eventKeyFor(ev)];
+    if (e && e[LANG] && e[LANG].name) return e[LANG].name;
+    if (e && e.en && e.en.name) return e.en.name;
+    return ev.name;
+  }
+  function eventReason(ev){
+    var e = EVENT_I18N[eventKeyFor(ev)];
+    if (e && e[LANG] && e[LANG].reason) return e[LANG].reason;
+    if (e && e.en && e.en.reason) return e.en.reason;
+    return ev.reason;
+  }
+
+  // Turns the named outlets inside a "Source: ..." string into real
+  // links - normally to that outlet's own site rather than a guessed
+  // deep link, so every citation is clickable rather than just printed
+  // as plain text. Metro.cz is the one exception: that's a real,
+  // user-supplied link straight to the specific article being cited,
+  // not the outlet's homepage.
+  var SOURCE_LINKS = {
+    'Metro.cz': 'https://www.metro.cz/praha/zizkovska-vez-ma-nove-paprsek-barvy-prazske-dominanty-pokazde-skryvaji-jiny-pribeh.A261203_144113_metro-praha_hyr',
+    'kudyznudy.cz': 'https://www.kudyznudy.cz',
+    'Expats.cz': 'https://www.expats.cz',
+    'Den\u00edk': 'https://www.denik.cz',
+    'prague.eu': 'https://www.prague.eu',
+    'Olomouc.eu': 'https://www.olomouc.eu',
+    'Charles University': 'https://cuni.cz',
+    'tn.nova.cz': 'https://tn.nova.cz',
+    'TN.cz': 'https://tn.nova.cz',
+    'M\u00e9dium.cz': 'https://medium.seznamzpravy.cz',
+    'Seznam Zpr\u00e1vy': 'https://www.seznamzpravy.cz',
+    'Lupa.cz': 'https://www.lupa.cz',
+    'archiweb.cz': 'https://www.archiweb.cz',
+    '\u010cTK': 'https://www.ctk.cz',
+    'MediaGuru.cz': 'https://www.mediaguru.cz'
+  };
+  var SOURCE_LINK_RE = (function(){
+    var names = Object.keys(SOURCE_LINKS).sort(function(a, b){ return b.length - a.length; });
+    var pattern = names.map(function(n){ return n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|');
+    return new RegExp(pattern, 'g');
+  })();
+  function escapeHTML(s){
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+  function linkifySource(text){
+    if (!text) return '';
+    var html = escapeHTML(text);
+    return html.replace(SOURCE_LINK_RE, function(match){
+      return '<a href="' + SOURCE_LINKS[match] + '" target="_blank" rel="noopener">' + match + '</a>';
+    });
+  }
+
+  function monthDay(dateStr){
+    var parts = dateStr.split('-');
+    return { month: parseInt(parts[1], 10), day: parseInt(parts[2], 10) };
+  }
+  function findEvent(month, day){
+    for (var i = 0; i < calendarEvents.length; i++){
+      var md = monthDay(calendarEvents[i].date);
+      if (md.month === month && md.day === day) return calendarEvents[i];
+    }
+    return null;
+  }
+  // The next documented occasion from today onward (not just the
+  // default Beam of Peace blue) - walks forward day by day, since every
+  // occasion here recurs by month/day regardless of year.
+  function findNextSpecialOccasion(fromDate){
+    for (var i = 1; i <= 366; i++){
+      var parts = pragueLocalDateParts(new Date(fromDate.getTime() + i * 86400000));
+      if (findEvent(parts.month, parts.day)) return parts;
+    }
+    return null;
+  }
+  var calendarEvents = FALLBACK_CALENDAR;
+  function loadCalendarEvents(){
+    if (!CONFIG.calendarFeedUrl) return Promise.resolve(FALLBACK_CALENDAR);
+    return fetch(CONFIG.calendarFeedUrl, { cache:'no-store' })
+      .then(function(res){ if (!res.ok) throw new Error('calendar feed returned ' + res.status); return res.json(); })
+      .then(function(data){ return (Array.isArray(data) && data.length) ? data : FALLBACK_CALENDAR; })
+      .catch(function(err){ console.warn('Beam calendar feed unavailable, using local fallback data.', err); return FALLBACK_CALENDAR; });
+  }
+
+  var realToday = nowFn();
+  var selected = { year: realToday.getFullYear(), month: realToday.getMonth() + 1, day: realToday.getDate() };
+  var viewed = { year: selected.year, month: selected.month };
+
+  function isToday(y, m, d){
+    var t = nowFn();
+    return y === t.getFullYear() && m === (t.getMonth() + 1) && d === t.getDate();
+  }
+
+  // ---- hero + hero detail -----------------------------------------------
+  // Gated by three things: is the selected date within the beam's actual
+  // nightly window (sunset-to-midnight, Prague time)? is the selected
+  // date actually today (this is a live scene, not a history/preview
+  // view)? and does a beam even exist on that date at all (documented
+  // occasion, or - from 3 Dec 2026 on - the Beam of Peace default)?
+  var beamIsLive = false; // read by update()'s scroll handler, below, to gate the top-of-viewport flare the same way
+
+  // The hero text box's on-screen position (centered-top while the tower
+  // is still rising, docked bottom-left once it's fully up) is computed
+  // from --hero-h, a reserved-height estimate - calendar entries vary a
+  // lot in how many lines their title and reason wrap to, so a fixed
+  // guess is either too generous (wasted gap) or, for a long bilingual
+  // Czech/English occasion name, too small - and when it's too small the
+  // box's real bottom edge ends up below the stage's own bottom edge,
+  // clipped off by the stage's overflow:hidden rather than just shifted.
+  // Measuring the box's actual rendered height after every text update
+  // keeps that reservation accurate for whatever the current date's
+  // content actually needs.
+  function measureHeroCopyHeight(){
+    var el = document.getElementById('heroCopy');
+    // set on #stage (the shared ancestor of #heroCopy and #heroKicker),
+    // not on #heroCopy itself, so .hero-kicker's own top formula - which
+    // needs both --hero-h and its own --kicker-h - can read this value too.
+    if (!el || !stage) return;
+    stage.style.setProperty('--hero-h', (el.scrollHeight + 6) + 'px');
+  }
+  // same idea as measureHeroCopyHeight() above, for the date/weather/clock
+  // block now that it's its own independently-positioned element rather
+  // than .hero-copy's first child - its own height needs to be known so
+  // its resting (fully-scrolled) position can be placed just above
+  // .hero-copy rather than overlapping it.
+  function measureKickerHeight(){
+    var el = document.getElementById('heroKicker');
+    if (!el || !stage) return;
+    stage.style.setProperty('--kicker-h', (el.scrollHeight + 6) + 'px');
+  }
+
+  function applyBeam(){
+    var event = findEvent(selected.month, selected.day);
+    var selectedUTC = Date.UTC(selected.year, selected.month - 1, selected.day);
+    var beamEraActive = selectedUTC >= BEAM_LAUNCH_UTC;
+    var effective = event || (beamEraActive ? DEFAULT_BEAM : null);
+
+    var now = nowFn();
+    var inWindow = isInBeamWindow(now);
+    var todayFlag = isToday(selected.year, selected.month, selected.day);
+    var liveNow = inWindow && todayFlag && !!effective;
+    beamIsLive = liveNow;
+
+    stage.classList.toggle('beam-off', !liveNow);
+    var root = document.documentElement;
+    if (effective){
+      root.style.setProperty('--beam-paint', effective.paint);
+      root.style.setProperty('--beam-solid', effective.solid);
+    }
+
+    var dateStr = new Date(selected.year, selected.month - 1, selected.day)
+      .toLocaleDateString(DATE_LOCALES[LANG] || 'en-GB', { month:'long', day:'numeric', year:'numeric' });
+    var sunsetInstant = sunsetInstantFor(now);
+    var sunsetStr = sunsetInstant ? fmtPragueLocal(sunsetInstant) : '--:--';
+    var effName = effective ? eventName(effective) : '';
+    var effReason = effective ? eventReason(effective) : '';
+
+    var nameText, nameHTML, reasonText, reasonHTML, sourceText, colorForText;
+    if (liveNow){
+      nameText = effName.toUpperCase();
+      reasonText = effReason;
+      sourceText = fmtTr('sourceLine', { src: effective.source });
+      colorForText = effective.solid;
+    } else if (todayFlag && effective){
+      nameText = tr('unlitRightNow');
+      colorForText = '#8b94a3';
+      sourceText = fmtTr('sourceLine', { src: effective.source });
+      // three clearly separate lines rather than one run-on sentence:
+      // the fixed "runs from sunset to midnight" / "today from {time}:"
+      // template (itself just one or two translated lines, split on
+      // '\n'), then the event's own name on its own line, colored in
+      // that event's color and linking down to its info panel (now
+      // above the calendar grid) - no underline, so it reads as a
+      // plain colored label that happens to be clickable, not body text.
+      (function(){
+        var lines = tr('outsideWindow').split('{time}').join(sunsetStr).split('\n');
+        var nameHTML = '<a href="#calDetail" class="event-link" style="color:' + effective.solid + '">' + escapeHTML(effName.toUpperCase()) + '</a>';
+        reasonHTML = lines.map(function(line){ return '<span class="reason-line">' + escapeHTML(line) + '</span>'; }).join('')
+          + '<span class="reason-line">' + nameHTML + '</span>';
+      })();
+    } else if (todayFlag){
+      nameText = tr('unlit');
+      colorForText = '#8b94a3';
+      sourceText = '';
+      reasonText = tr('noOccasionToday');
+    } else if (effective){
+      // "(on this date)" goes on its own line, in plain dark ink rather
+      // than the event's own color - it's a label about the heading,
+      // not part of the colored event name itself.
+      nameHTML = escapeHTML(effName.toUpperCase()) + '<span class="on-this-date">' + escapeHTML(tr('onThisDate')) + '</span>';
+      colorForText = effective.solid;
+      sourceText = fmtTr('sourceLine', { src: effective.source });
+      // the "shown for {date}, not a live observation" caveat is its own
+      // line, in a smaller font than the reason text above it (but
+      // bigger than the .source line below) - a footnote about the
+      // preview, not part of the reason itself.
+      reasonHTML = '<span class="reason-line">' + escapeHTML(effReason) + '</span>'
+        + '<span class="reason-line not-live-note">' + escapeHTML(fmtTr('shownNotLive', { date: dateStr })) + '</span>';
+    } else {
+      nameText = tr('unlit');
+      colorForText = '#8b94a3';
+      sourceText = '';
+      reasonText = tr('noOccasionPreview');
+    }
+
+    var dateEl = document.getElementById('heroDate');
+    var nameEl = document.getElementById('heroColorName');
+    var reasonEl = document.getElementById('heroReason');
+    var sourceEl = document.getElementById('heroSource');
+    if (dateEl) dateEl.textContent = dateStr + (todayFlag ? '' : tr('selected'));
+    if (nameEl){
+      if (nameHTML != null) nameEl.innerHTML = nameHTML; else nameEl.textContent = nameText;
+      nameEl.style.setProperty('--beam-solid', colorForText);
+    }
+    if (reasonEl){ if (reasonHTML != null) reasonEl.innerHTML = reasonHTML; else reasonEl.textContent = reasonText; }
+    if (sourceEl) sourceEl.innerHTML = linkifySource(sourceText);
+    measureHeroCopyHeight();
+    measureKickerHeight();
+
+    var dDate = document.getElementById('calDetailDate');
+    var dBadge = document.getElementById('calTodayBadge');
+    var dName = document.getElementById('calDetailName');
+    var dReason = document.getElementById('calDetailReason');
+    var dSource = document.getElementById('calDetailSource');
+    if (dDate) dDate.textContent = dateStr;
+    if (dBadge){ dBadge.hidden = !todayFlag; dBadge.textContent = tr('todayBadge'); }
+    if (effective){
+      if (dName){ dName.textContent = effName.toUpperCase(); dName.style.setProperty('--beam-solid-selected', effective.solid); }
+      // today's own entry (live or not) just shows the plain description -
+      // the "(tonight, from ...)" aside was redundant with the hero
+      // panel above, which already spells out the sunset time on its
+      // own line; a date-preview still gets its "(shown for ...)" note,
+      // since that one isn't shown anywhere else.
+      if (dReason) dReason.textContent = effReason + (todayFlag ? '' : fmtTr('shownForParen', { date: dateStr }));
+      if (dSource) dSource.innerHTML = linkifySource(fmtTr('sourceLine', { src: effective.source }));
+    } else {
+      if (dName){ dName.textContent = tr('unlit'); dName.style.setProperty('--beam-solid-selected', '#8b94a3'); }
+      if (dReason) dReason.textContent = todayFlag ? tr('noOccasionToday') : tr('noOccasionPreview');
+      if (dSource) dSource.textContent = '';
+    }
+  }
+
+  // ---- calendar grid --------------------------------------------------
+  function renderCalendar(){
+    var grid = document.getElementById('calGrid');
+    var title = document.getElementById('calTitle');
+    if (!grid || !title) return;
+    var monthNames = MONTHS_I18N[LANG] || MONTHS_I18N.en;
+    title.textContent = monthNames[viewed.month - 1] + ' ' + viewed.year;
+
+    var firstOfMonth = new Date(viewed.year, viewed.month - 1, 1);
+    var leadBlanks = WEEKDAY_MON0.indexOf(firstOfMonth.getDay());
+    var daysInMonth = new Date(viewed.year, viewed.month, 0).getDate();
+    var prevDaysInMonth = new Date(viewed.year, viewed.month - 1, 0).getDate();
+
+    var cells = [];
+    for (var lb = leadBlanks - 1; lb >= 0; lb--){
+      cells.push({ day: prevDaysInMonth - lb, outside:true,
+        y: viewed.month === 1 ? viewed.year - 1 : viewed.year,
+        m: viewed.month === 1 ? 12 : viewed.month - 1 });
+    }
+    for (var d = 1; d <= daysInMonth; d++){ cells.push({ day: d, outside:false, y: viewed.year, m: viewed.month }); }
+    var nextM = viewed.month === 12 ? 1 : viewed.month + 1;
+    var nextY = viewed.month === 12 ? viewed.year + 1 : viewed.year;
+    var nd = 1;
+    while (cells.length < 42){ cells.push({ day: nd++, outside:true, y: nextY, m: nextM }); }
+
+    var html = '';
+    for (var i = 0; i < cells.length; i++){
+      var c = cells[i];
+      var ev = findEvent(c.m, c.day);
+      var cellBeamEra = Date.UTC(c.y, c.m - 1, c.day) >= BEAM_LAUNCH_UTC;
+      var effective = ev || (cellBeamEra ? DEFAULT_BEAM : null);
+      var classes = ['calendar-cell'];
+      if (c.outside) classes.push('is-outside');
+      if (ev) classes.push('has-event'); // a documented, named occasion - bold dot
+      else if (effective) classes.push('has-default-beam'); // an ordinary post-launch night - muted default-blue dot
+      if (isToday(c.y, c.m, c.day)) classes.push('is-today');
+      if (c.y === selected.year && c.m === selected.month && c.day === selected.day) classes.push('is-selected');
+      var dot = effective ? effective.solid : '#2c3850';
+      // only a real, documented occasion gets a hover title - an
+      // ordinary default-beam night mentions no name/color on hover,
+      // just the day number already shown in the cell itself.
+      html += '<button type="button" class="' + classes.join(' ') + '" style="--dot:' + dot + '"'
+            + ' data-y="' + c.y + '" data-m="' + c.m + '" data-d="' + c.day + '"'
+            + (ev ? ' title="' + eventName(ev) + '"' : '') + '>'
+            + '<span class="day-num">' + c.day + '</span>'
+            + '<span class="day-dot"></span>'
+            + '</button>';
+    }
+    grid.innerHTML = html;
+  }
+
+  function pageMonth(delta){
+    var m = viewed.month - 1 + delta;
+    var y = viewed.year + Math.floor(m / 12);
+    m = ((m % 12) + 12) % 12;
+    viewed = { year: y, month: m + 1 };
+    renderCalendar();
+  }
+  function pageYear(delta){ viewed = { year: viewed.year + delta, month: viewed.month }; renderCalendar(); }
+
+  function setUpCalendar(){
+    var grid = document.getElementById('calGrid');
+    if (!grid) return;
+    grid.addEventListener('click', function(e){
+      var btn = e.target.closest('.calendar-cell');
+      if (!btn) return;
+      selected = { year: parseInt(btn.dataset.y, 10), month: parseInt(btn.dataset.m, 10), day: parseInt(btn.dataset.d, 10) };
+      viewed = { year: selected.year, month: selected.month };
+      applyBeam();
+      renderCalendar();
+    });
+    var prevM = document.getElementById('calPrevMonth'), nextM = document.getElementById('calNextMonth');
+    var prevY = document.getElementById('calPrevYear'), nextY = document.getElementById('calNextYear');
+    if (prevM) prevM.addEventListener('click', function(){ pageMonth(-1); });
+    if (nextM) nextM.addEventListener('click', function(){ pageMonth(1); });
+    if (prevY) prevY.addEventListener('click', function(){ pageYear(-1); });
+    if (nextY) nextY.addEventListener('click', function(){ pageYear(1); });
+    renderCalendar();
+  }
+
+  // ---- nav tabs: Today jumps the live scene back to the real current
+  // date (in case the calendar below had been browsed elsewhere); Next
+  // Day jumps straight to the nearest upcoming documented occasion,
+  // skipping over any number of ordinary default-blue nights in between.
+  function setUpNav(){
+    var todayLink = document.getElementById('navToday');
+    if (todayLink) todayLink.addEventListener('click', function(){
+      var t = pragueLocalDateParts(nowFn());
+      selected = { year: t.year, month: t.month, day: t.day };
+      viewed = { year: t.year, month: t.month };
+      applyBeam();
+      renderCalendar();
+    });
+    var nextDayLink = document.getElementById('navNextDay');
+    if (nextDayLink) nextDayLink.addEventListener('click', function(){
+      var next = findNextSpecialOccasion(nowFn());
+      if (!next) return;
+      selected = { year: next.year, month: next.month, day: next.day };
+      viewed = { year: next.year, month: next.month };
+      applyBeam();
+      renderCalendar();
+    });
+  }
+
+  // ---- info overlay: the former "intro" column now lives behind the
+  // "i" icon on the scene. Opening it scrolls the hero scene back into
+  // view first (smoothly) if the page is currently scrolled down into
+  // the calendar, since the overlay sits over the scene itself, not
+  // over whatever happens to be on screen.
+  function openInfoOverlay(){
+    var overlay = document.getElementById('infoOverlay');
+    if (!overlay) return;
+    var heroEl = document.getElementById('hero');
+    var show = function(){
+      overlay.hidden = false;
+      var closeBtn = document.getElementById('infoOverlayClose');
+      if (closeBtn) closeBtn.focus();
+    };
+    if (heroEl){
+      var r = heroEl.getBoundingClientRect();
+      var mostlyInView = r.top > -r.height * 0.4 && r.top < window.innerHeight * 0.6;
+      if (!mostlyInView){
+        heroEl.scrollIntoView({ behavior:'smooth', block:'start' });
+        // give the smooth scroll a moment to land before showing the
+        // overlay, rather than popping it in over a scene still mid-scroll
+        window.setTimeout(show, 450);
+        return;
+      }
+    }
+    show();
+  }
+  function closeInfoOverlay(){
+    var overlay = document.getElementById('infoOverlay');
+    if (overlay) overlay.hidden = true;
+  }
+  // ---- visitor analytics (opt-in, off until CONFIG.analyticsCode is
+  // set) - a tiny async script from GoatCounter, a free, open-source,
+  // cookie-free page-view counter built for exactly this: a dashboard
+  // you can log into and view, with CSV export for your own
+  // aggregation, without tracking individual visitors across sites or
+  // needing a cookie banner. It loads async and is a few KB, so it adds
+  // no meaningful weight to the page, and nothing about it touches
+  // whatever serves this page's own files - same as the weather fetch,
+  // it runs entirely in each visitor's own browser straight to
+  // GoatCounter's service.
+  function setUpAnalytics(){
+    if (!CONFIG.analyticsCode) return;
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = '//gc.zgo.at/count.js';
+    s.setAttribute('data-goatcounter', 'https://' + CONFIG.analyticsCode + '.goatcounter.com/count');
+    document.head.appendChild(s);
+  }
+
+  function setUpInfoOverlay(){
+    var btn = document.getElementById('infoIconBtn');
+    if (btn) btn.addEventListener('click', openInfoOverlay);
+    var closeBtn = document.getElementById('infoOverlayClose');
+    if (closeBtn) closeBtn.addEventListener('click', closeInfoOverlay);
+    var backdrop = document.getElementById('infoOverlayBackdrop');
+    if (backdrop) backdrop.addEventListener('click', closeInfoOverlay);
+    document.addEventListener('keydown', function(e){
+      if (e.key === 'Escape') closeInfoOverlay();
+    });
+  }
+
+  // ---- language: swaps every static UI string (nav, intro, calendar
+  // headers/weekdays/month names, footer) for the selected language, then
+  // re-renders the hero, calendar grid and detail panel and weather chip
+  // so their procedurally-built text picks up the new language too.
+  // Persisted (best-effort) so a repeat visit keeps the chosen language.
+  function renderWeekdayHeader(){
+    var el = document.getElementById('calWeekdays');
+    if (!el) return;
+    var days = WEEKDAYS_I18N[LANG] || WEEKDAYS_I18N.en;
+    el.innerHTML = days.map(function(d){ return '<span>' + d + '</span>'; }).join('');
+  }
+  function applyLanguage(){
+    document.documentElement.lang = LANG;
+    var navCal = document.getElementById('navCalendar');
+    if (navCal){ navCal.setAttribute('aria-label', tr('navCalendar')); navCal.title = tr('navCalendar'); }
+    var navTod = document.getElementById('navToday');
+    if (navTod){ navTod.setAttribute('aria-label', tr('navToday')); navTod.title = tr('navToday'); }
+    var navNext = document.getElementById('navNextDay');
+    if (navNext){ navNext.setAttribute('aria-label', tr('navNextDay')); navNext.title = tr('navNextDay'); }
+    var introH = document.getElementById('introHeading');
+    if (introH) introH.textContent = tr('introHeading');
+    var introP = document.getElementById('introBody');
+    if (introP){
+      // introBody holds its paragraphs separated by a blank line ("\n\n")
+      // rather than one run-on block, so the info-overlay panel below
+      // reads as a few short paragraphs (the last one being the "sources
+      // aren't official" disclaimer) instead of one dense wall of text.
+      introP.innerHTML = tr('introBody').split('\n\n').map(function(para){
+        return '<p>' + escapeHTML(para) + '</p>';
+      }).join('');
+    }
+    var footerEl = document.getElementById('footerText');
+    if (footerEl) footerEl.textContent = tr('footer');
+    var clockTzEl = document.getElementById('heroClockTz');
+    if (clockTzEl) clockTzEl.textContent = tr('clockTz');
+    var prevYearBtn = document.getElementById('calPrevYear');
+    if (prevYearBtn){ prevYearBtn.textContent = tr('prevYear'); prevYearBtn.setAttribute('aria-label', tr('prevYearAria')); }
+    var nextYearBtn = document.getElementById('calNextYear');
+    if (nextYearBtn){ nextYearBtn.textContent = tr('nextYear'); nextYearBtn.setAttribute('aria-label', tr('nextYearAria')); }
+    var prevMonthBtn = document.getElementById('calPrevMonth');
+    if (prevMonthBtn) prevMonthBtn.setAttribute('aria-label', tr('prevMonthAria'));
+    var nextMonthBtn = document.getElementById('calNextMonth');
+    if (nextMonthBtn) nextMonthBtn.setAttribute('aria-label', tr('nextMonthAria'));
+    renderWeekdayHeader();
+    renderCalendar();
+    applyBeam();
+    renderWeatherChip();
+  }
+  function setUpLangSelect(){
+    var sel = document.getElementById('langSelect');
+    if (!sel) return;
+    sel.value = LANG;
+    sel.addEventListener('change', function(){
+      LANG = UI[sel.value] ? sel.value : 'en';
+      saveLang(LANG);
+      applyLanguage();
+    });
+  }
+
+  // ---- live clock (Prague local time; real, unless the debug panel has
+  // wound it forward/back) ------------------------------------------------
+  function tickClock(){
+    var el = document.getElementById('heroClock');
+    if (!el) return;
+    var now = nowFn();
+    el.textContent = now.toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit', timeZone:'Europe/Prague' });
+  }
+
+  // ---- master tick: astronomy/weather-driven visuals change slowly, so
+  // these run on their own timer rather than every animation frame ----
+  function slowTick(){ renderSky(); applyBeam(); }
+  function refreshAll(){ renderSky(); applyBeam(); tickClock(); renderCalendar(); renderWeatherChip(); debugUpdateReadout(); }
+
+  // ======================================================================
+  // DEBUG PANEL WIRING - see the DEBUG clock/effectiveWeather() near the
+  // top of this file for the state this drives. Everything here only
+  // ever touches DEBUG and then calls refreshAll(); it never reaches into
+  // the real weather fetch or system clock.
+  // ======================================================================
+  function debugUpdateReadout(){
+    var r = document.getElementById('debugReadout');
+    if (!r) return;
+    var now = nowFn();
+    var w = effectiveWeather();
+    var dateStr = now.toLocaleString('en-GB', {
+      timeZone:'Europe/Prague', year:'numeric', month:'short', day:'2-digit',
+      hour:'2-digit', minute:'2-digit', second:'2-digit'
+    });
+    var speedStr = DEBUG.frozen ? 'frozen' : (DEBUG.scale === 1 ? 'real-time' : DEBUG.scale + '\u00d7 speed');
+    r.textContent = dateStr + ' Prague \u00b7 ' + speedStr + ' \u00b7 ' +
+      (w ? weatherLabel(w.key) : '-') + (DEBUG.weatherOverride ? ' (override)' : ' (live)');
+
+    // keep the time-of-day slider showing wherever "now" actually is,
+    // even when it got there some other way (a preset, an occasion jump,
+    // resuming real time, or just the clock ticking forward) - not only
+    // when the slider itself was dragged.
+    var slider = document.getElementById('debugTimeSlider'), val = document.getElementById('debugTimeVal');
+    if (slider && document.activeElement !== slider){
+      var hr = pragueLocalDecimalHour(now);
+      var mins = Math.round(hr * 60) % 1440;
+      if (mins < 0) mins += 1440;
+      slider.value = String(mins);
+      if (val) val.textContent = String(Math.floor(mins / 60)).padStart(2, '0') + ':' + String(mins % 60).padStart(2, '0');
+    }
+  }
+
+  // Builds a UTC Date for "the given UTC-calendar day" at a Prague-local
+  // wall-clock hour:minute. Approximate (ignores the few minutes of
+  // slack around a DST changeover night) - fine for a testing aid.
+  function pragueLocalTimeOn(baseDate, hour, minute){
+    var baseUTCHour = baseDate.getUTCHours() + baseDate.getUTCMinutes() / 60;
+    var offsetH = pragueLocalDecimalHour(baseDate) - baseUTCHour;
+    var targetUTCHour = (hour + minute / 60) - offsetH;
+    return new Date(Date.UTC(baseDate.getUTCFullYear(), baseDate.getUTCMonth(), baseDate.getUTCDate(), 0, 0, 0) + targetUTCHour * 3600000);
+  }
+
+  function debugApplyPreset(preset){
+    var base = nowFn();
+    var rs = sunriseSunsetUTC(base);
+    var target;
+    if (preset === 'midday'){
+      target = new Date(Date.UTC(base.getUTCFullYear(), base.getUTCMonth(), base.getUTCDate(), 0, 0, 0) +
+        ((rs.sunrise !== null && rs.sunset !== null) ? (rs.sunrise + rs.sunset) / 2 : 11) * 3600000);
+    } else if (preset === 'sunset'){
+      target = rs.sunset !== null
+        ? new Date(Date.UTC(base.getUTCFullYear(), base.getUTCMonth(), base.getUTCDate(), 0, 0, 0) + rs.sunset * 3600000)
+        : pragueLocalTimeOn(base, 16, 0);
+    } else if (preset === 'evening'){
+      target = pragueLocalTimeOn(base, 22, 0);
+    } else if (preset === 'after-midnight'){
+      target = pragueLocalTimeOn(base, 0, 30);
+    } else if (preset === 'predawn'){
+      target = pragueLocalTimeOn(base, 5, 30);
+    } else {
+      return;
+    }
+    debugSetTime(target);
+    refreshAll();
+  }
+
+  // Scrubbing the slider freezes the clock at the exact minute dragged to
+  // (otherwise the normal 1x/10x/etc ticking would immediately carry the
+  // time away from wherever the slider was just set), on whatever
+  // calendar day is currently in effect.
+  function debugApplyTimeOfDay(minutes){
+    var hour = Math.floor(minutes / 60), minute = minutes % 60;
+    var target = pragueLocalTimeOn(nowFn(), hour, minute);
+    debugSetTime(target);
+    DEBUG.anchorFake = target.getTime();
+    DEBUG.frozen = true;
+    refreshAll();
+  }
+
+  function debugPopulateOccasionSelect(){
+    var sel = document.getElementById('debugOccasionSelect');
+    if (!sel) return;
+    var html = '<option value="">Jump to occasion\u2026</option>';
+    for (var i = 0; i < calendarEvents.length; i++){
+      var ev = calendarEvents[i];
+      var md = monthDay(ev.date);
+      html += '<option value="' + md.month + '-' + md.day + '">' +
+        MONTH_NAMES[md.month - 1] + ' ' + md.day + ' - ' + ev.name + '</option>';
+    }
+    html += '<option value="default">Any ordinary night (Beam of Peace default)</option>';
+    sel.innerHTML = html;
+  }
+
+  function debugSetWeather(kind){
+    var keys = { clear:'clear', partly:'partlyCloudy', cloudy:'overcast', fog:'foggy', rain:'rain', snow:'snow', storm:'thunderstorm' };
+    var defaultCovers = { clear:5, partly:45, cloudy:90, fog:95, rain:80, snow:70, storm:95 };
+    var slider = document.getElementById('debugCloudSlider');
+    var tempInput = document.getElementById('debugTempInput');
+    var cover = slider ? parseInt(slider.value, 10) : defaultCovers[kind];
+    if (slider) slider.value = defaultCovers[kind];
+    if (document.getElementById('debugCloudVal')) document.getElementById('debugCloudVal').textContent = defaultCovers[kind] + '%';
+    var temp = tempInput ? parseFloat(tempInput.value) : 5;
+    DEBUG.weatherOverride = { kind: kind, key: keys[kind] || kind, cloudCover: defaultCovers[kind], temp: temp, offline:false };
+    refreshAll();
+  }
+
+  // the debug panel is a testing aid for whoever runs this site, not
+  // something an ordinary visitor should ever be able to find - it's
+  // hidden (the button itself has the `hidden` attribute in the markup)
+  // unless unlocked. Visiting once with ?debug=1 in the address bar
+  // unlocks it and remembers that in this browser (localStorage), so it
+  // doesn't need to be typed again every visit; ?debug=0 re-locks it in
+  // this browser. Nothing here is a real access control - it's just out
+  // of sight for everyone who hasn't been given that link - but that's
+  // all a page like this needs: there's no sensitive data behind it,
+  // only a faster way to preview different dates/weather/times.
+  function isDebugUnlocked(){
+    try{
+      var params = new URLSearchParams(location.search);
+      var flag = params.get('debug');
+      if (flag === '1'){ localStorage.setItem('ptbDebugUnlocked', '1'); return true; }
+      if (flag === '0'){ localStorage.removeItem('ptbDebugUnlocked'); return false; }
+      return localStorage.getItem('ptbDebugUnlocked') === '1';
+    } catch(e){ return false; }
+  }
+
+  function setUpDebugPanel(){
+    var toggle = document.getElementById('debugToggle');
+    var panel = document.getElementById('debugPanel');
+    var closeBtn = document.getElementById('debugClose');
+    if (!toggle || !panel) return;
+    if (!isDebugUnlocked()) return; // stays hidden; nothing below runs or gets wired up
+    toggle.hidden = false;
+    var fastTimer = null;
+    function openPanel(open){
+      panel.hidden = !open;
+      if (open){
+        debugPopulateOccasionSelect();
+        debugUpdateReadout();
+        if (!fastTimer) fastTimer = setInterval(refreshAll, 500);
+      } else if (fastTimer){
+        clearInterval(fastTimer);
+        fastTimer = null;
+      }
+    }
+    toggle.addEventListener('click', function(){ openPanel(panel.hidden); });
+    if (closeBtn) closeBtn.addEventListener('click', function(){ openPanel(false); });
+
+    var dtInput = document.getElementById('debugDateTime');
+    var setTimeBtn = document.getElementById('debugSetTimeBtn');
+    if (setTimeBtn) setTimeBtn.addEventListener('click', function(){
+      if (!dtInput || !dtInput.value) return;
+      // datetime-local has no timezone of its own; treat the typed value
+      // as Prague local wall-clock time, same as everything else on this
+      // page, rather than the browser's own local timezone.
+      var m = dtInput.value.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+      if (!m) return;
+      var approxUTC = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], 0));
+      var target = pragueLocalTimeOn(approxUTC, +m[4], +m[5]);
+      debugSetTime(target);
+      refreshAll();
+    });
+
+    var chips = panel.querySelectorAll('.debug-chip[data-preset]');
+    for (var i = 0; i < chips.length; i++){
+      chips[i].addEventListener('click', function(e){ debugApplyPreset(e.currentTarget.dataset.preset); });
+    }
+
+    var timeSlider = document.getElementById('debugTimeSlider');
+    var timeVal = document.getElementById('debugTimeVal');
+    if (timeSlider) timeSlider.addEventListener('input', function(){
+      var mins = parseInt(timeSlider.value, 10);
+      if (timeVal) timeVal.textContent = String(Math.floor(mins / 60)).padStart(2, '0') + ':' + String(mins % 60).padStart(2, '0');
+      debugApplyTimeOfDay(mins);
+      markActiveScale();
+    });
+    var scaleChips = panel.querySelectorAll('.debug-chip[data-scale]');
+    function markActiveScale(){
+      for (var j = 0; j < scaleChips.length; j++){
+        scaleChips[j].classList.toggle('is-active', !DEBUG.frozen && parseFloat(scaleChips[j].dataset.scale) === DEBUG.scale);
+      }
+      var freezeBtn = document.getElementById('debugFreeze');
+      if (freezeBtn) freezeBtn.classList.toggle('is-active', DEBUG.frozen);
+    }
+    for (var k = 0; k < scaleChips.length; k++){
+      scaleChips[k].addEventListener('click', function(e){
+        debugSetScale(parseFloat(e.currentTarget.dataset.scale));
+        markActiveScale();
+        refreshAll();
+      });
+    }
+    var freezeBtn = document.getElementById('debugFreeze');
+    if (freezeBtn) freezeBtn.addEventListener('click', function(){
+      debugToggleFreeze();
+      markActiveScale();
+      refreshAll();
+    });
+    var resumeBtn = document.getElementById('debugResumeReal');
+    if (resumeBtn) resumeBtn.addEventListener('click', function(){
+      debugResumeRealTime();
+      markActiveScale();
+      refreshAll();
+    });
+
+    var jumpBtn = document.getElementById('debugJumpOccasion');
+    var occSelect = document.getElementById('debugOccasionSelect');
+    if (jumpBtn) jumpBtn.addEventListener('click', function(){
+      if (!occSelect || !occSelect.value) return;
+      var base = nowFn();
+      var target;
+      if (occSelect.value === 'default'){
+        // the day after launch, clear of every documented occasion -
+        // an easy way to preview the plain default blue beam
+        target = pragueLocalTimeOn(new Date(BEAM_LAUNCH_UTC + 86400000), 22, 0);
+      } else {
+        var parts = occSelect.value.split('-');
+        target = pragueLocalTimeOn(new Date(Date.UTC(base.getUTCFullYear(), +parts[0] - 1, +parts[1])), 22, 0);
+      }
+      debugSetTime(target);
+      refreshAll();
+    });
+
+    var weatherChips = panel.querySelectorAll('.debug-chip[data-weather]');
+    function markActiveWeather(){
+      var activeKind = DEBUG.weatherOverride ? DEBUG.weatherOverride.kind : null;
+      for (var wi = 0; wi < weatherChips.length; wi++){
+        weatherChips[wi].classList.toggle('is-active', weatherChips[wi].dataset.weather === activeKind);
+      }
+      var liveBtn = document.getElementById('debugWeatherLive');
+      if (liveBtn) liveBtn.classList.toggle('is-active', !DEBUG.weatherOverride);
+    }
+    for (var wi2 = 0; wi2 < weatherChips.length; wi2++){
+      weatherChips[wi2].addEventListener('click', function(e){
+        debugSetWeather(e.currentTarget.dataset.weather);
+        markActiveWeather();
+      });
+    }
+    var liveWeatherBtn = document.getElementById('debugWeatherLive');
+    if (liveWeatherBtn) liveWeatherBtn.addEventListener('click', function(){
+      DEBUG.weatherOverride = null;
+      refreshAll();
+      markActiveWeather();
+    });
+
+    var cloudSlider = document.getElementById('debugCloudSlider');
+    var cloudVal = document.getElementById('debugCloudVal');
+    if (cloudSlider) cloudSlider.addEventListener('input', function(){
+      if (cloudVal) cloudVal.textContent = cloudSlider.value + '%';
+      if (DEBUG.weatherOverride){ DEBUG.weatherOverride.cloudCover = parseInt(cloudSlider.value, 10); refreshAll(); }
+    });
+    var tempInputEl = document.getElementById('debugTempInput');
+    if (tempInputEl) tempInputEl.addEventListener('input', function(){
+      if (DEBUG.weatherOverride){ DEBUG.weatherOverride.temp = parseFloat(tempInputEl.value); refreshAll(); }
+    });
+
+    markActiveScale();
+    markActiveWeather();
+  }
+
+  loadCalendarEvents().then(function(events){
+    calendarEvents = events;
+    setUpCalendar();
+    setUpNav();
+    setUpInfoOverlay();
+    setUpAnalytics();
+    setUpLangSelect();
+    applyLanguage();
+    setUpDebugPanel();
+    fetchWeather().then(function(){
+      renderWeatherChip();
+      slowTick();
+    });
+    tickClock();
+    setInterval(tickClock, 1000);
+    setInterval(slowTick, 30000);
+    // Real conditions don't shift fast enough to need a call every few
+    // minutes; this still catches a change within half an hour without
+    // hammering the API.
+    setInterval(function(){ fetchWeather().then(renderWeatherChip); }, 30 * 60000);
+  });
+
+  // Belt-and-suspenders alongside the early history.scrollRestoration
+  // set in <head>: force the top on first load, and again if the page
+  // is revived from the back/forward cache (which can carry its own
+  // remembered scroll position back in on some browsers).
+  window.scrollTo(0, 0);
+  window.addEventListener('pageshow', function(e){
+    if (e.persisted) { window.scrollTo(0, 0); update(); }
+  });
+
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var ticking = false;
+  var heroTop = 0, heroRange = 1;
+
+  function measure(){
+    heroTop = hero.offsetTop;
+    heroRange = Math.max(hero.offsetHeight - window.innerHeight, 1);
+    stage.style.setProperty('--city-travel', (stage.clientHeight * 0.012) + 'px');
+    measureHeroCopyHeight();
+    measureKickerHeight();
+  }
+
+  function clamp(v, min, max){ return Math.min(max, Math.max(min, v)); }
+
+  function update(){
+    ticking = false;
+    var y = window.scrollY || window.pageYOffset;
+    var progress = clamp((y - heroTop) / heroRange, 0, 1);
+    if (reduceMotion){ progress = Math.min(progress, 0.15); }
+    stage.style.setProperty('--p', progress.toFixed(4));
+    var eased = progress < 0.5
+      ? 4 * progress * progress * progress
+      : 1 - Math.pow(-2 * progress + 2, 3) / 2;
+    stage.style.setProperty('--tp', eased.toFixed(4));
+    var pastHero = clamp((y - (heroTop + heroRange)) / (window.innerHeight * 0.35), 0, 1);
+    // this flare is a hint of the beam's own color - with the beam off
+    // (no occasion right now, or broad daylight) there's nothing to
+    // hint at, so it stays off regardless of scroll position.
+    document.documentElement.style.setProperty('--flare-op', (beamIsLive ? (1 - pastHero) : 0).toFixed(3));
+    nav.classList.toggle('solid', y > 10);
+  }
+
+  function onScroll(){ if (!ticking){ ticking = true; requestAnimationFrame(update); } }
+  function onResize(){ measure(); update(); }
+
+  measure();
+  update();
+  window.addEventListener('scroll', onScroll, { passive:true });
+  window.addEventListener('resize', onResize);
+  // the display font (loaded from Google Fonts) can still be loading when
+  // the measurements above first run, in which case they're taken against
+  // the fallback font's metrics - once the real font swaps in a moment
+  // later, the heading can reflow to a different height than what was
+  // measured, which is exactly the kind of late shift --kicker-gap's
+  // margin is there to absorb, but re-measuring once loading is actually
+  // done removes the mismatch at the source instead of just padding over it.
+  if (document.fonts && document.fonts.ready){
+    document.fonts.ready.then(function(){ measure(); update(); });
+  }
+  // Belt-and-suspenders beyond the specific triggers above: rather than
+  // re-measuring only after each known cause of a height change (a font
+  // swap, a weather-chip update, a date switch), watch the two blocks'
+  // actual rendered size directly and re-measure/repaint on ANY change
+  // to it, from any cause - including ones not accounted for above (a
+  // browser zoom level change, a translation whose line breaks differ
+  // from the previous language's, etc). This can only ever shrink the
+  // gap problem to "one already-corrected frame," never widen it: the
+  // two measure*Height() calls only ever write to --kicker-h/--hero-h on
+  // #stage, which this observer isn't watching, so there's no feedback
+  // loop back into itself.
+  if (window.ResizeObserver){
+    var kickerEl = document.getElementById('heroKicker');
+    var heroCopyEl = document.getElementById('heroCopy');
+    var resizeSync = new ResizeObserver(function(){
+      measureKickerHeight();
+      measureHeroCopyHeight();
+      update();
+    });
+    if (kickerEl) resizeSync.observe(kickerEl);
+    if (heroCopyEl) resizeSync.observe(heroCopyEl);
+  }
+})();
+</script>
